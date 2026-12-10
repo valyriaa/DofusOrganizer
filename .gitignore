@@ -31,3 +31,9 @@ coverage/
 **/*.obj
 
 **/minHook
+
+**/extensions/
+**/__pycache__/
+
+extensions/
+__pycache__/
