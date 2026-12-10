@@ -3,7 +3,7 @@
 
 # Organizer-Dofus
 
-[![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/dofus-organizer)
+[![Discord](https://img.shields.io/badge/Discord-%235865F2.svg?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/7hm6FHERBV)
 
 ![Logo](media/screen1.png)
 
@@ -178,7 +178,7 @@ Contributions, suggestions, discussions and technical experimentation are welcom
 
 Feel free to open issues or submit pull requests.
 
-Questions? Join the community on [**Discord**](https://discord.gg/invite/dofus-organizer).
+Questions? Join the community on [**Discord**](https://discord.gg/7hm6FHERBV).
 
 ---
 
