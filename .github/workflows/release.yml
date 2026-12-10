@@ -30,6 +30,10 @@ jobs:
         working-directory: ./app
         run: npm install
 
+      - name: Install agent dependencies
+        working-directory: ./agents
+        run: npm install
+
       - name: Package x64
         working-directory: ./app
         run: npm run package:x64
