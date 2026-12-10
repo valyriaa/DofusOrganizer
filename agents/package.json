@@ -1,0 +1,22 @@
+{
+  "name": "organizer-dofus-agents",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local MCP integration for Organizer Dofus",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "validate-recording": "node recordings/validate.js",
+    "game-skills": "node game-skills/catalog.js",
+    "plan-route": "node game-skills/route-planner.js",
+    "recording-session": "node recordings/session.js",
+    "check-skill": "node recordings/portable.js",
+    "generate-retro-mapdef-index": "node diagnostics/retro/generate_mapdef_index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "^8.20.0",
+    "protobufjs": "^8.8.1",
+    "yaml": "^2.9.1",
+    "zod": "^3.25.76"
+  }
+}

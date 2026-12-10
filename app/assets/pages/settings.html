@@ -97,6 +97,19 @@
             overflow: hidden;
         }
 
+        input {
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background: #1c1a3f;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            color: #fff;
+            padding: 8px 32px 8px 10px;
+            width: 100%;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
         .card {
             display: flex;
             flex-direction: column;
@@ -177,6 +190,14 @@
 
         .toggle.disabled,
         .toggle.disabled * {
+            pointer-events: none;
+        }
+
+        input:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            background: rgba(255, 255, 255, 0.4) !important;
+            transform: translateX(0) !important;
             pointer-events: none;
         }
 
@@ -379,12 +400,180 @@
         section::-webkit-scrollbar-track {
             background: transparent;
         }
+
+        #proxy input,
+        #proxy select {
+            background: #1c1a3f;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            color: #fff;
+            padding: 6px 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        #proxy input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        #proxy input:focus,
+        #proxy select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(79, 70, 229, 0.4);
+        }
+
+        .proxy-port-range {
+            display: flex;
+            gap: 10px;
+        }
+
+        .proxy-port-range input {
+            width: 90px;
+        }
+
+        #proxy .btn {
+            min-width: 110px;
+        }
+
+        #proxy .btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #proxy input:disabled,
+        #proxy select:disabled {
+            background: rgba(255, 255, 255, 0.025);
+            border-color: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.35);
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+
+        #proxy input:disabled::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        #proxy input:disabled:focus,
+        #proxy select:disabled:focus {
+            outline: none;
+            box-shadow: none;
+            border-color: rgba(255, 255, 255, 0.04);
+        }
+
+        #proxy_enable {
+            background: linear-gradient(90deg, var(--accent), #7c3aed);
+            border: none;
+        }
+
+        #proxy h2 {
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+
+        #proxy h3 {
+            margin-top: 18px;
+            margin-bottom: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        #proxy hr {
+            border: none;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            margin: 18px 0;
+        }
+
+        #proxy .btn:disabled {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.35);
+            cursor: not-allowed;
+            opacity: 0.7;
+            box-shadow: none;
+        }
+
+        #proxy .btn:disabled:hover {
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .map-extraction-panel {
+            margin: 20px 6px 8px;
+            padding: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .map-extraction-panel h3 {
+            margin: 0 0 8px;
+            color: #fff;
+        }
+
+        .map-extraction-card {
+            padding: 10px 0;
+        }
+
+        .map-extraction-card + .map-extraction-card {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .map-extraction-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .map-extraction-progress {
+            height: 8px;
+            margin-top: 8px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .map-extraction-progress-bar {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--accent), #7c3aed);
+            transition: width .15s ease;
+        }
+
+        .map-extraction-status {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .map-extraction-status-ready {
+            color: #86efac;
+        }
+
+        input.map-source-missing {
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35);
+        }
+
+        #proxy .btn.primary:disabled,
+        #proxy #proxy_enable:disabled {
+            background: rgba(79, 70, 229, 0.15);
+            color: rgba(255, 255, 255, 0.4);
+            border: none;
+        }
+
+        #proxy .btn:disabled:active {
+            transform: none;
+        }
     </style>
 </head>
 
 <body>
-    <script src="render.js"></script>
-    <script src="settings.js"></script>
+    <script src="js/render.js"></script>
+    <script src="js/settings.js"></script>
 </body>
 
 </html>

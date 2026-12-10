@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": ["./skills"]
+  },
+  "mcp": {
+    "organizer-dofus": {
+      "type": "remote",
+      "url": "http://127.0.0.1:38471/mcp",
+      "headers": {
+        "Authorization": "Bearer {env:ORGANIZER_MCP_TOKEN}"
+      }
+    }
+  }
+}

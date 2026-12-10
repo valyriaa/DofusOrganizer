@@ -2,7 +2,7 @@
   "name": "organizer-dofus",
   "version": "1.0.0",
   "website": "https://organizer-dofus.com",
-  "description": "Gérez facilement vos fenêtres Dofus, votre gameplay, vos quêtes et bien plus encore !",
+  "description": "An experimental, educational and scriptable framework for Dofus Unity and Dofus Retro.",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -15,19 +15,23 @@
   "author": "app",
   "license": "MIT",
   "devDependencies": {
+    "asar": "^3.2.0",
     "electron": "^26.2.0",
     "electron-packager": "^17.1.0",
-    "esbuild": "^0.18.18",
-    "asar": "^3.2.0",
+    "esbuild": "^0.18.20",
     "node-gyp": "^12.1.0"
   },
   "dependencies": {
     "archiver": "^7.0.1",
     "electron-packager": "^17.1.2",
-    "esbuild": "^0.27.1",
+    "express": "^5.2.1",
     "frida": "^17.5.1",
     "jimp": "^1.6.0",
     "node-addon-api": "^8.5.0",
-    "pngjs": "^7.0.0"
+    "node-screenshots": "^0.2.8",
+    "pngjs": "^7.0.0",
+    "protobufjs": "^8.0.0",
+    "stream-json": "^3.8.0",
+    "upng-js": "^2.1.0"
   }
 }

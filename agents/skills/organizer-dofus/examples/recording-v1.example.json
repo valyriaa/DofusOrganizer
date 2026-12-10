@@ -1,0 +1,50 @@
+{
+  "format": "organizer-dofus-recording",
+  "format_version": 1,
+  "id": "example-not-a-training-record",
+  "title": "Illustrative fixture: movement and a hypothetical packet",
+  "created_at": "2026-01-01T00:00:00Z",
+  "scope": {
+    "game": "unity",
+    "game_version": null,
+    "realm": "world",
+    "protocol_fingerprint": null,
+    "conditions": ["Example only: packet identifiers below are invented."]
+  },
+  "game_knowledge": [
+    {
+      "id": "cells-concept",
+      "kind": "concept",
+      "topic": "map and cells",
+      "claim": "A map has cells and an entity can occupy a cell.",
+      "status": "confirmed",
+      "evidence": [
+        { "kind": "reasoning", "summary": "Shared starting concept supplied in the agent basics." }
+      ],
+      "limitations": ["Does not establish a cell numbering system or current player position."]
+    }
+  ],
+  "protocol_knowledge": [
+    {
+      "id": "illustrative-type",
+      "raw_type": "type.ankama.com/EXAMPLE",
+      "mapped_type": null,
+      "direction": "client_to_server",
+      "meaning": "Illustrative candidate; this is not a real mapped packet.",
+      "status": "hypothesis",
+      "evidence": [
+        { "kind": "observation", "summary": "Synthetic sample used only to demonstrate the file format." }
+      ],
+      "fields": [
+        {
+          "raw_path": ["example_field"],
+          "mapped_path": ["cell_id"],
+          "meaning": "Possible cell identifier; requires verification.",
+          "status": "hypothesis",
+          "evidence": []
+        }
+      ],
+      "limitations": ["Not observed in a real game; do not import as training knowledge."]
+    }
+  ]
+}

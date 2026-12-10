@@ -1,0 +1,7 @@
+Interaction and context — shared conceptual starting point
+
+Characters can encounter entities, objects and interfaces and may interact with them, navigate dialogs, enter locations, trade or use inventory items. An action often has a target, prerequisites and an observable result; a request, interface change and server update need not occur together. Item identity, quantity, ownership and current state must be observed; a name alone need not uniquely identify an item. Do not infer successful interaction from a click or client request alone.
+
+Separate durable game knowledge (concepts, learned protocol relationships and sourced mechanics) from temporary Self state (character, map, cell, visible entities, fight, inventory and ongoing actions). Context is incomplete when recording begins after an initial map/state snapshot, during disconnection or after an observer stopped. A fresh update or user description may fill a gap; do not invent one. Retain small relevant facts and evidence rather than a full packet-by-packet log.
+
+Player comments such as "I moved left" or "I entered the bank" are observations of intent or outcome, often reported after the game events. They are useful labels, not exact timestamps or complete protocol explanations. Correlate a time range and consider competing explanations. Ask concise gameplay questions only when needed to distinguish outcomes; use schemas, mappings, repeated observations and experimentation to solve technical ambiguity yourself.

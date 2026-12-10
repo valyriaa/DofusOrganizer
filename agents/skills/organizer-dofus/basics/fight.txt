@@ -1,0 +1,7 @@
+Fight — shared conceptual starting point
+
+A fight has participants, sides and a battlefield represented by cells. Play is typically turn-based: participants take turns, choose actions and can move, attack, use abilities or end a turn subject to the current game and state. Preparation, placement, initiative/order, turn start, actions, effects, turn end and result are useful phases to look for, not a guarantee that every fight or game version reports them in that form.
+
+Actions may consume resources or have range, line-of-sight, target, cooldown or other restrictions. An attempted action can fail, be modified, or affect multiple entities and cells. Health, status effects, resources and actor locations change over time; distinguish the player's character from allies, enemies and summoned entities. Don't infer identity, team membership, remaining resources or success from an outgoing command alone.
+
+To understand a particular fight, correlate the player's plain-language description and observed changes with both outgoing requests and incoming updates. Look for repeated examples and counterexamples. A useful strategy depends on the current observed state, verified mechanics, goals and uncertainty; no fixed plan is implied by these basics. Specific abilities, monsters, damage formulas and tactics require training records or external game sources and can differ between Unity and Retro.

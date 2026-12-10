@@ -76,7 +76,9 @@
         "Close": "Close",
         "Cancel": "Cancel",
         "Language": "Langue",
-        "le langage de l'application": "le langage de l'application"
+        "le langage de l'application": "le langage de l'application",
+        "mapping_update": "Packet Mappings for game %0 needs update",
+        "mapping_update_message": "Packet Mappings for game %0 needs update"
     },
     "es": {
         "missing_master": "No se ha seleccionado maestro del grupo",
@@ -155,7 +157,9 @@
         "Close": "Cerrar",
         "Cancel": "Cancelar",
         "Language": "Idioma",
-        "le langage de l'application": "el idioma de la aplicación"
+        "le langage de l'application": "el idioma de la aplicación",
+        "mapping_update": "Packet Mappings for game %0 needs update",
+        "mapping_update_message": "Packet Mappings for game %0 needs update"
     },
     "en": {
         "missing_master": "Group master is not selected",
@@ -234,6 +238,8 @@
         "Close": "Close",
         "Cancel": "Cancel",
         "Language": "Language",
-        "le langage de l'application": "application language"
+        "le langage de l'application": "application language",
+        "mapping_update": "Packet Mappings for game %0 needs update",
+        "mapping_update_message": "Packet Mappings for game %0 needs update"
     }
 }

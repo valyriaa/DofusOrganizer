@@ -84,10 +84,14 @@ async function buildNativeDLL() {
 
     const nativeDir = path.join(__dirname, "in-process");
     const source = path.join(nativeDir, "in-process.cpp");
+    const bridgeSource = path.join(nativeDir, "il2cpp-bridge.cpp");
     const output = path.join(nativeDir, "build", "in-process.dll");
 
     if (!fs.existsSync(source)) {
         throw new Error(`Source not found: ${source}`);
+    }
+    if (!fs.existsSync(bridgeSource)) {
+        throw new Error(`Source not found: ${bridgeSource}`);
     }
 
     if (!fs.existsSync(path.dirname(output))) {
@@ -99,7 +103,7 @@ async function buildNativeDLL() {
     const cmd = [
         `call "${selected}"`,
         `&&`,
-        `cl.exe /LD "${source}" /Fe:"${output}" /EHsc /I "${minhookInclude}"`,
+        `cl.exe /LD "${source}" "${bridgeSource}" /Fe:"${output}" /EHsc /I "${minhookInclude}"`,
         `/link`,
         `"${minhookLib}"`,
         `d3d11.lib dxgi.lib user32.lib gdi32.lib Dbghelp.lib`

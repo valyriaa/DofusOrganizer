@@ -1,6 +1,6 @@
 
 
-module.exports = `
+module.exports = (gameId) => `
 const mod = Module.load(IN_PROCESS_DLL_PATH);
 
 const StartInitPtr = mod.getExportByName("Init");
@@ -14,8 +14,13 @@ const ClickRawWindowAtPtr = mod.getExportByName("ClickRawWindowAt");
 const TypeWindowPtr = mod.getExportByName("TypeWindow");
 const ResizeWindowPtr = mod.getExportByName("ResizeWindow");
 const CloseWindowPtr = mod.getExportByName("CloseTargetWindow");
+const InitIl2cppPtr = mod.getExportByName("il2cpp_create_methods_hook");
+const HookProtoBuffParserPtr = mod.getExportByName("il2cpp_hook_protobuff_parser");
+const ExportProtoBuffPtr = mod.getExportByName("il2cpp_export_protobuff_messages");
+const LocateAuthMessagePtr = mod.getExportByName("il2cpp_locate_auth_packet");
+const LocateWrapperMessagePtr = mod.getExportByName("il2cpp_locate_wrapper_packet");
 
-const Init = new NativeFunction(StartInitPtr, 'int', ["pointer", "pointer", "pointer"]);
+const Init = new NativeFunction(StartInitPtr, 'int', ["int", "pointer", "pointer", "pointer", "pointer", "pointer"]);
 const IsReady = new NativeFunction(IsReadyPtr, 'bool', []);
 const FreeFrameBuffer = new NativeFunction(FreeFrameBufferPtr, 'void', ["pointer"]);
 const ShowWindow = new NativeFunction(ShowWindowPtr, 'void', []);
@@ -26,6 +31,38 @@ const HideWindow = new NativeFunction(HideWindowPtr, 'void', []);
 const GetFrame = new NativeFunction(GetFramePtr, 'bool', ['pointer', 'pointer', 'pointer', 'pointer', 'pointer']);
 const ResizeWindow = new NativeFunction(ResizeWindowPtr, 'void', ['int', 'int']);
 const CloseWindow = new NativeFunction(CloseWindowPtr, 'void', []);
+const InitIl2cpp = new NativeFunction(InitIl2cppPtr, 'int', ['pointer', 'pointer', 'pointer']);
+const HookProtoBuffParser = new NativeFunction(HookProtoBuffParserPtr, 'int', []);
+const ExportProtoBuff = new NativeFunction(ExportProtoBuffPtr, 'int', ['pointer', 'pointer']);
+const LocateAuthMessage = new NativeFunction(LocateAuthMessagePtr, 'int', ['pointer']);
+const LocateWrapperMessage = new NativeFunction(LocateWrapperMessagePtr, 'int', ['pointer']);
+
+// Keep older native DLLs usable for the existing hook when the bridge is absent.
+const bridgeVersionPtr = mod.findExportByName('organizer_il2cpp_bridge_version');
+const bridgeQueryPtr = mod.findExportByName('organizer_il2cpp_query');
+const bridgeFreePtr = mod.findExportByName('organizer_il2cpp_free');
+const bridgeVersion = bridgeVersionPtr && new NativeFunction(bridgeVersionPtr, 'uint', []);
+const bridgeQuery = bridgeQueryPtr && new NativeFunction(bridgeQueryPtr, 'int', ['pointer', 'pointer', 'pointer', 'pointer', 'pointer', 'uint', 'uint', 'pointer', 'pointer']);
+const bridgeFree = bridgeFreePtr && new NativeFunction(bridgeFreePtr, 'void', ['pointer']);
+
+function queryIl2cpp(request) {
+    if (!bridgeVersion || !bridgeQuery || !bridgeFree || bridgeVersion() !== 1) {
+        return { error: { code: 'IL2CPP_BRIDGE_UNAVAILABLE', message: 'The native IL2CPP bridge is unavailable or incompatible; rebuild in-process.dll.' } };
+    }
+    const string = value => value == null ? ptr(0) : Memory.allocUtf8String(value);
+    const output = Memory.alloc(Process.pointerSize);
+    const size = Memory.alloc(Process.pointerSize);
+    output.writePointer(ptr(0));
+    const status = bridgeQuery(string(request.operation), string(request.assembly), string(request.namespace), string(request.name), string(request.filter), request.offset, request.limit, output, size);
+    const data = output.readPointer();
+    if (data.isNull()) return { error: { code: 'IL2CPP_BRIDGE_FAILED', message: 'The native IL2CPP bridge could not allocate a response.' } };
+    try {
+        const parsed = JSON.parse(data.readUtf8String());
+        return status === 0 ? { data: parsed } : { error: parsed };
+    } finally {
+        bridgeFree(data);
+    }
+}
 
 const sizePtr = Memory.alloc(4);
 const wPtr = Memory.alloc(4);
@@ -156,12 +193,88 @@ const onVisibility = new NativeCallback(
     ['int']
 );
 
+function normalizeHost(h) {
+  return h.trim().toLowerCase().replace('::ffff:', '');
+}
+
+const onResolve = new NativeCallback(
+  (hostPtr, outHost, outSize) => {
+    const host = normalizeHost(hostPtr.readCString());
+    try {
+      if (DNS_OVERRIDE_LIST[host] !== undefined) {
+
+        const newHost = DNS_OVERRIDE_LIST[host];
+
+        const finalHost =
+          newHost.length >= outSize
+            ? newHost.substring(0, outSize - 1)
+            : newHost;
+
+        outHost.writeUtf8String(finalHost);
+        
+        send({
+          type: "dns",
+          data: {
+            from: host,
+            to: finalHost,
+            newHost,
+            outSize
+          }
+        });
+
+        return 0;
+      }
+
+    } catch (err) {
+      console.log("DNS override error:", err);
+    }
+    return 1; 
+  },
+  'bool',
+  ['pointer', 'pointer', 'int']
+);
+
+
+const onConnect = new NativeCallback(
+  (hostPtr, port, outHost, outSize, outPort) => {
+
+    const host = normalizeHost(hostPtr.readCString());
+
+    try {
+      const key = host + ":" + port;
+      if (NET_OVERRIDE_LIST[key] !== undefined) {
+          const newHost = "127.0.0.1";
+          const newPort = NET_OVERRIDE_LIST[key].port;
+
+          outHost.writeUtf8String(newHost);
+          outPort.writeInt(newPort);
+
+          send ( { type: "connect", data: { host: newHost, port: newPort } } )
+
+          return 1;
+      }
+    } 
+    catch(err) {
+      console.log("error overriding host: " + host + ", port: " + port);
+      console.log(err)
+    }
+
+    send ( { type: "connect", data: { host: "extern-" + host, port } } )
+
+    return 0;
+  },
+  'bool',
+  ['pointer', 'int', 'pointer', 'int', 'pointer']
+);
+
+
 const onInput = new NativeCallback(
     (msg, wParam, lParam) => {
         try {
           let event = parseEventMessage('mouse', msg, wParam, lParam);
           if (!event) {
               event = parseEventMessage('keyboard', msg, wParam, lParam);
+              if(!event) return;
               currentText += event.char || '';
               typingTmx && clearTimeout(typingTmx);
               typingTmx = setTimeout(() => {
@@ -186,7 +299,6 @@ function sendNewFrame() {
     if (!isReady) return;
     const { error, jsBuffer, width, height } = getFrameScreenshot();
     if (error) {
-        console.warn(\`failed to get new frame: \`, error);
         return;
     }
     return send({ type: "frame", width, height }, jsBuffer);
@@ -197,6 +309,13 @@ function processMessage(msg) {
     let result = { id };
     try {
         switch (action) {
+            case "frame_enable":
+                if (!params[0]) {
+                    frameRecordInterv && clearInterval(frameRecordInterv);
+                    return; 
+                }
+                frameRecordInterv = setInterval(sendNewFrame, 1500);
+                break;
             case "show_window":
                 ShowWindow();
                 break
@@ -239,6 +358,19 @@ function processMessage(msg) {
             case "close_window":
                 CloseWindow();
                 break;
+
+            case "export_proto":
+                debugMessage("running protobuff export : " + params[0])
+                initil2cppProtoBuffExport(...params);
+                break;
+            case "il2cpp_query": {
+                const response = queryIl2cpp(params[0]);
+                if (response.error) {
+                    result.ok = false;
+                    result.error = response.error;
+                } else result.data = response.data;
+                break;
+            }
             default:
                 break;
         }
@@ -264,11 +396,113 @@ let typingTmx,
     currentText = '',
     frameRecordInterv;
 
-try {
-   Init(ptr(onReady), ptr(onInput), ptr(onVisibility));
-   frameRecordInterv = setTimeout(() => frameRecordInterv = setInterval(sendNewFrame, 1500), 10000);
-   recv('request', processMessage);
+function debugMessage(msg) {
+    send({ type: "log",msg });
 }
+
+function getModuleExportByName(name, nameId) {
+    const mods = Process.enumerateModules();
+    const target = mods.filter(e => e.name == name)[0];
+    if (!target) {
+        return;
+    }
+    return target.findExportByName(nameId);
+}
+
+function initil2cppHooks(namespace, className, methodName) {
+    const interval = setInterval(() => {
+       if (getModuleExportByName("GameAssembly.dll", "il2cpp_domain_get")) {
+          clearInterval(interval);
+          debugMessage('GameAssembly loaded.');
+          setTimeout(() => {
+            try {
+                const prefix = Memory.allocUtf8String(namespace);
+                const targetClassName = Memory.allocUtf8String(className);
+                const targetMethodName = Memory.allocUtf8String(methodName);
+
+                InitIl2cpp(prefix, targetClassName, targetMethodName);
+            }
+            catch (err) {
+               debugMessage('Error calling initil2cppHooks: ' + err.message + " " + err.stack);
+            }
+            debugMessage('Il2cpp initialized...');
+           }, 1.5 * 1000);
+          return;
+        }
+    },50);
+}
+
+function initil2cppParserHook() {
+    const interval = setInterval(() => {
+       if (getModuleExportByName("GameAssembly.dll", "il2cpp_domain_get")) {
+          clearInterval(interval);
+          debugMessage('GameAssembly loaded.');
+          setTimeout(() => {
+            try {
+                const status = HookProtoBuffParser();
+                debugMessage('Il2cpp HookProtoBuffParser status : ' + status);
+            }
+            catch (err) {
+               debugMessage('Error calling initil2cppHooks: ' + err.message + " " + err.stack);
+            }
+            debugMessage('Il2cpp initialized...');
+           }, 1.5 * 1000);
+          return;
+        }
+    },50);
+}
+
+function initil2cppProtoBuffExport(assembly_prefix = "Ankama.Dofus.Protocol") {
+    const interval = setInterval(() => {
+       if (getModuleExportByName("GameAssembly.dll", "il2cpp_domain_get")) {
+          clearInterval(interval);
+          debugMessage('GameAssembly loaded.');
+          setTimeout(() => {
+            try {
+                const outJson = Memory.alloc(5 * 1024 * 1024);
+                const packetName = Memory.alloc(5 * 512);
+                const wrapperName = Memory.alloc(5 * 512);
+
+                let packet_status, wrapper_status, status = ExportProtoBuff(Memory.allocUtf8String(assembly_prefix), outJson);
+
+                var json = null, auth_wrapper, world_wrapper;
+
+                if (status == 0) {
+                    json = outJson.readUtf8String();
+                    packet_status = LocateAuthMessage(packetName);
+                    wrapper_status = LocateWrapperMessage(wrapperName);
+
+                    if (packet_status == 0) {
+                        auth_wrapper = packetName.readUtf8String()
+                    }
+                    if (wrapper_status == 0) {
+                        world_wrapper = wrapperName.readUtf8String()
+                    }
+                }
+
+                send({ type: "export_proto", status, packet_status, json, auth_wrapper, wrapper_status, world_wrapper })
+            }
+            catch (err) {
+               debugMessage('Error calling initil2cppHooks: ' + err.message + " " + err.stack);
+            }
+            debugMessage('Il2cpp initialized...');
+           }, 5 * 1000);
+          return;
+        }
+    },50);
+}
+
+try {
+   Init(
+       ${gameId},
+       ptr(onReady),
+       ptr(onInput),
+       ptr(onVisibility),
+       ptr(onConnect),
+       ptr(onResolve)
+    );
+    recv('request', processMessage);
+} 
 catch(error) {
    console.error(error);
 }

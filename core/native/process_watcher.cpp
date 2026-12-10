@@ -11,9 +11,182 @@
 #include <map>
 #include <iostream>
 #include <basetsd.h>
+#include <cstdint>
 #include <set>
+#include <psapi.h>
+#include <winternl.h>
+#include <cstddef>
+#include <algorithm>
+#include <utility>
+#include <cwctype>
 
 static std::string g_logPath;
+
+typedef NTSTATUS(NTAPI *PNtQueryInformationProcess)(
+    HANDLE,
+    PROCESSINFOCLASS,
+    PVOID,
+    ULONG,
+    PULONG);
+
+std::wstring GetProcessCommandLine(DWORD pid)
+{
+    std::wstring result;
+
+    HANDLE hProcess = OpenProcess(
+        PROCESS_QUERY_INFORMATION | PROCESS_VM_READ,
+        FALSE,
+        pid);
+
+    if (!hProcess)
+        return result;
+
+    HMODULE hNtdll = GetModuleHandleW(L"ntdll.dll");
+    if (!hNtdll)
+    {
+        CloseHandle(hProcess);
+        return result;
+    }
+
+    auto NtQueryInformationProcess =
+        (PNtQueryInformationProcess)GetProcAddress(hNtdll, "NtQueryInformationProcess");
+
+    if (!NtQueryInformationProcess)
+    {
+        CloseHandle(hProcess);
+        return result;
+    }
+
+    PROCESS_BASIC_INFORMATION pbi{};
+    ULONG retLen = 0;
+
+    if (NtQueryInformationProcess(
+            hProcess,
+            ProcessBasicInformation,
+            &pbi,
+            sizeof(pbi),
+            &retLen) != 0)
+    {
+        CloseHandle(hProcess);
+        return result;
+    }
+
+    PEB peb{};
+    ReadProcessMemory(hProcess, pbi.PebBaseAddress, &peb, sizeof(peb), nullptr);
+
+    RTL_USER_PROCESS_PARAMETERS params{};
+    ReadProcessMemory(hProcess, peb.ProcessParameters, &params, sizeof(params), nullptr);
+
+    std::wstring buffer;
+    buffer.resize(params.CommandLine.Length / sizeof(wchar_t));
+
+    ReadProcessMemory(
+        hProcess,
+        params.CommandLine.Buffer,
+        buffer.data(),
+        params.CommandLine.Length,
+        nullptr);
+
+    CloseHandle(hProcess);
+
+    return buffer;
+}
+
+bool IsMyAppJavaProcess(DWORD pid) 
+{
+    std::wstring cmd = GetProcessCommandLine(pid);
+      if (cmd.empty())
+        return false;
+
+    if (
+        cmd.find(L"com.ankamagames.wakfu.client.WakfuClient") != std::wstring::npos
+     )
+        return true;
+
+    return false;
+}
+
+bool IsRetroNetworkProcess(DWORD pid)
+{
+    std::wstring cmd = GetProcessCommandLine(pid);
+
+    if (cmd.empty())
+        return false;
+
+    if (
+        cmd.find(L"--service-sandbox-type=network") != std::wstring::npos
+     )
+        return true;
+
+    return false;
+}
+
+bool IsRetroMainProcess(DWORD pid)
+{
+    std::wstring cmd = GetProcessCommandLine(pid);
+
+    if (cmd.empty())
+        return false;
+
+    // Electron's browser process has no --type argument (or explicitly uses
+    // --type=browser). Renderer, GPU and utility processes must not receive
+    // the debugging switch independently.
+    return cmd.find(L"--type=") == std::wstring::npos ||
+           cmd.find(L"--type=browser") != std::wstring::npos;
+}
+
+bool HasRetroDebuggingPort(DWORD pid, unsigned short port)
+{
+    if (!port)
+        return false;
+
+    const std::wstring commandLine = GetProcessCommandLine(pid);
+    const std::wstring expected = L"--remote-debugging-port=" + std::to_wstring(port);
+    size_t position = commandLine.find(expected);
+    if (position == std::wstring::npos)
+        return false;
+
+    const size_t end = position + expected.size();
+    return end == commandLine.size() || commandLine[end] == L' ' || commandLine[end] == L'\t';
+}
+
+ULONGLONG FileTimeValue(const FILETIME &time)
+{
+    ULARGE_INTEGER value{};
+    value.LowPart = time.dwLowDateTime;
+    value.HighPart = time.dwHighDateTime;
+    return value.QuadPart;
+}
+
+bool ProcessStartedAfter(DWORD pid, const FILETIME &watchStartedAt)
+{
+    HANDLE hProcess = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    if (!hProcess)
+        return false;
+
+    FILETIME creationTime{}, exitTime{}, kernelTime{}, userTime{};
+    const bool queried = GetProcessTimes(hProcess, &creationTime, &exitTime, &kernelTime, &userTime) != 0;
+    CloseHandle(hProcess);
+    return queried && FileTimeValue(creationTime) >= FileTimeValue(watchStartedAt);
+}
+
+struct ProcessCandidate
+{
+    DWORD pid;
+    DWORD parentPid;
+    DWORD launcherPid;
+    bool isElectronMain;
+};
+
+struct ProcessNotification
+{
+    DWORD pid;
+    DWORD parentPid;
+    DWORD launcherPid;
+    unsigned short cdpPort;
+    bool isElectronMain;
+    bool cdpPortPresent;
+};
 
 static void initLogPath()
 {
@@ -55,9 +228,10 @@ void log(const char *fmt, ...)
 class ProcessWatcherWorker : public Napi::AsyncWorker
 {
 public:
-    ProcessWatcherWorker(const std::wstring &targetName, Napi::Function &callback)
-        : Napi::AsyncWorker(callback), targetName_(targetName), pid_(0), cancelled_(false)
+    ProcessWatcherWorker(const std::wstring &targetName, Napi::Function &callback, unsigned short cdpPort)
+        : Napi::AsyncWorker(callback), targetName_(targetName), pid_(0), cdpPort_(cdpPort), cancelled_(false)
     {
+        GetSystemTimeAsFileTime(&watchStartedAt_);
         tsfn_ = Napi::ThreadSafeFunction::New(
             Env(),
             callback,
@@ -84,7 +258,8 @@ public:
                 continue;
             }
 
-            std::vector<DWORD> matches;
+            std::vector<ProcessCandidate> matches;
+            std::map<DWORD, std::pair<DWORD, std::wstring>> processTree;
             PROCESSENTRY32W entry;
             entry.dwSize = sizeof(entry);
 
@@ -92,17 +267,65 @@ public:
             {
                 do
                 {
+                    DWORD pid = entry.th32ProcessID;
+                    processTree[pid] = {entry.th32ParentProcessID, entry.szExeFile};
+
                     if (_wcsicmp(targetName_.c_str(), entry.szExeFile) == 0)
                     {
-                        matches.push_back(entry.th32ProcessID);
+                        if (_wcsicmp(targetName_.c_str(), L"Dofus Retro.exe") == 0)
+                        {
+                            if (IsRetroNetworkProcess(pid))
+                                matches.push_back({pid, entry.th32ParentProcessID, 0, false});
+                            else if (cdpPort_ > 0 && IsRetroMainProcess(pid))
+                                matches.push_back({pid, entry.th32ParentProcessID, 0, true});
+                            continue;
+                        }
+                        matches.push_back({pid, entry.th32ParentProcessID, 0, false});
                     }
+
+                    if (_wcsicmp(targetName_.c_str(), L"Wakfu.exe") == 0 && IsMyAppJavaProcess(pid))
+                    {
+                       matches.push_back({pid, entry.th32ParentProcessID, 0, false});
+                    }
+
                 } while (Process32NextW(snapshot, &entry));
             }
 
             CloseHandle(snapshot);
 
-            for (DWORD pid : matches)
+            for (auto &match : matches)
             {
+                DWORD ancestorPid = match.parentPid;
+                for (int depth = 0; ancestorPid && depth < 8; ++depth)
+                {
+                    const auto parent = processTree.find(ancestorPid);
+                    if (parent == processTree.end())
+                        break;
+
+                    std::wstring parentName = parent->second.second;
+                    std::transform(parentName.begin(), parentName.end(), parentName.begin(),
+                                   [](wchar_t ch) { return static_cast<wchar_t>(std::towlower(ch)); });
+                    if (parentName.find(L"ankama") != std::wstring::npos)
+                    {
+                        // Prefer the closest Ankama process; it is the likely
+                        // owner of the CreateProcess call for the game.
+                        match.launcherPid = ancestorPid;
+                        break;
+                    }
+
+                    ancestorPid = parent->second.first;
+                }
+            }
+
+            std::stable_sort(matches.begin(), matches.end(), [](const ProcessCandidate &left, const ProcessCandidate &right)
+                             { return left.isElectronMain && !right.isElectronMain; });
+
+            for (const ProcessCandidate &match : matches)
+            {
+                const DWORD pid = match.pid;
+                const DWORD parentPid = match.parentPid;
+                const DWORD launcherPid = match.launcherPid;
+                const bool isElectronMain = match.isElectronMain;
                 if (cancelled_)
                     break;
 
@@ -151,11 +374,29 @@ public:
 
                 if (suspendedAny)
                 {
-                    DWORD *pPid = new DWORD(pid);
-                    tsfn_.NonBlockingCall(pPid, [](Napi::Env env, Napi::Function jsCallback, DWORD *pidPtr)
+                    bool cdpPortPresent = false;
+                    if (isElectronMain)
+                    {
+                        const bool createdWhileWatching = ProcessStartedAfter(pid, watchStartedAt_);
+                        cdpPortPresent = createdWhileWatching && HasRetroDebuggingPort(pid, cdpPort_);
+                        log("Retro main pid %u created during watch: %d; startup CDP flag present: %d; launcher ancestor %u",
+                            pid, createdWhileWatching ? 1 : 0, cdpPortPresent ? 1 : 0, launcherPid);
+                    }
+
+                    ProcessNotification *notification = new ProcessNotification{
+                        pid, parentPid, launcherPid, cdpPort_, isElectronMain, cdpPortPresent};
+                    napi_status status = tsfn_.NonBlockingCall(notification, [](Napi::Env env, Napi::Function jsCallback, ProcessNotification *item)
                                           {
-                    jsCallback.Call({env.Null(), Napi::Number::New(env, *pidPtr)});
-                    delete pidPtr; });
+                        jsCallback.Call({env.Null(),
+                                         Napi::Number::New(env, item->pid),
+                                         Napi::Number::New(env, item->cdpPort),
+                                         Napi::Boolean::New(env, item->isElectronMain),
+                                         Napi::Number::New(env, item->parentPid),
+                                         Napi::Boolean::New(env, item->cdpPortPresent),
+                                         Napi::Number::New(env, item->launcherPid)});
+                        delete item; });
+                    if (status != napi_ok)
+                        delete notification;
                 }
             }
 
@@ -175,7 +416,9 @@ public:
         {
             tsfn_.Release();
         }
-        catch (...) {}
+        catch (...)
+        {
+        }
         log("listening stopped (cancelled).");
         SetError("cancelled");
     }
@@ -193,6 +436,8 @@ public:
 private:
     std::wstring targetName_;
     DWORD pid_;
+    unsigned short cdpPort_;
+    FILETIME watchStartedAt_{};
     Napi::ThreadSafeFunction tsfn_;
     std::set<DWORD> seen_;
     bool cancelled_;
@@ -214,7 +459,15 @@ Napi::Value WaitForProcessJS(const Napi::CallbackInfo &info)
     Napi::Function cb = info[1].As<Napi::Function>();
     Napi::Value signal = info[2];
 
-    ProcessWatcherWorker *worker = new ProcessWatcherWorker(wtarget, cb);
+    unsigned short cdpPort = 0;
+    if (info.Length() > 3 && info[3].IsNumber())
+    {
+        const std::uint32_t requestedPort = info[3].As<Napi::Number>().Uint32Value();
+        if (requestedPort > 0 && requestedPort <= 65535)
+            cdpPort = static_cast<unsigned short>(requestedPort);
+    }
+
+    ProcessWatcherWorker *worker = new ProcessWatcherWorker(wtarget, cb, cdpPort);
 
     if (signal.IsObject())
     {

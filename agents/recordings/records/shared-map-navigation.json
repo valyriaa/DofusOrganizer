@@ -1,0 +1,150 @@
+{
+  "format": "organizer-dofus-recording",
+  "format_version": 3,
+  "id": "shared-map-navigation",
+  "title": "Map-to-map navigation workflow",
+  "scope": {
+    "game": "shared",
+    "game_version": null,
+    "realm": null,
+    "protocol_fingerprint": null,
+    "conditions": [
+      "Conceptual workflow; actual execution was evaluated in Unity and must be revalidated for other games."
+    ]
+  },
+  "game_knowledge": [
+    {
+      "id": "map-navigation",
+      "kind": "workflow",
+      "topic": "navigating between maps",
+      "claim": "Navigate by a destination map or screen direction, planning a fresh cell path for each transition.",
+      "steps": [
+        "Observe the current character, map, cell and orientation; obtain current map topology and blockers.",
+        "Select the next map by destination route or requested direction, and find a reachable exit on the current map.",
+        "Plan a walkable route to that exit, execute the currently verified movement request, and wait for rendering.",
+        "Request and confirm the map transition, refresh the new position and dynamic occupancy, then replan.",
+        "Continue until the destination, an explicit limit or a confirmed impossible next step; do not mistake a helper batch limit for a boundary."
+      ],
+      "status": "hypothesis",
+      "evidence": [
+        {
+          "kind": "player_report",
+          "summary": "The player defined navigating as a shared map-to-map activity by direction or destination."
+        },
+        {
+          "kind": "observation",
+          "summary": "In one game, separate paths and server-confirmed transitions were observed across multiple maps, including a return trip."
+        }
+      ],
+      "limitations": [
+        "The shared concept is user-provided; execution was not validated in every game or version.",
+        "An unavailable asset or uncertain mapping is not proof of a world boundary."
+      ]
+    },
+    {
+      "id": "renderer-awareness",
+      "kind": "mechanic",
+      "topic": "movement and rendering",
+      "claim": "A server movement event may precede completion of the client animation; the next transition must account for renderer readiness.",
+      "status": "hypothesis",
+      "evidence": [
+        {
+          "kind": "player_report",
+          "summary": "The player emphasized waiting for the renderer before subsequent map changes."
+        },
+        {
+          "kind": "observation",
+          "summary": "One return movement lacked its usual client completion signal and a subsequent transition was not accepted; progress resumed after the player confirmed the visible movement had finished."
+        }
+      ],
+      "limitations": [
+        "The relevant signal, timing and recovery behavior vary by client and protocol."
+      ]
+    },
+    {
+      "id": "unknown-interactive",
+      "kind": "workflow",
+      "topic": "identifying unknown interactives",
+      "claim": "When the type of a specific interactive has not been learned, the player permits asking what it is.",
+      "steps": [
+        "Use existing trained identifications when applicable.",
+        "If the interactive remains unknown, ask the player to identify it and record the response.",
+        "Tie the description to current map and object evidence without assuming an unobserved screen position."
+      ],
+      "status": "hypothesis",
+      "evidence": [
+        {
+          "kind": "player_report",
+          "summary": "The player explicitly allowed questions about untrained interactive types."
+        }
+      ]
+    }
+  ],
+  "protocol_knowledge": [],
+  "evaluation": {
+    "timeline": [
+      {
+        "sequence": 1,
+        "type": "session_started",
+        "task": "Learn reusable multi-map navigation."
+      },
+      {
+        "sequence": 2,
+        "type": "note",
+        "attempt": null,
+        "kind": "observation",
+        "source": "agent",
+        "detail": "A retrospective journal was reconstructed from observed actions and player feedback."
+      },
+      {
+        "sequence": 3,
+        "type": "attempt_started",
+        "attempt": 1,
+        "request": "Navigate across neighboring maps and return to the starting location."
+      },
+      {
+        "sequence": 4,
+        "type": "note",
+        "attempt": 1,
+        "kind": "result",
+        "source": "game",
+        "detail": "Separate per-map paths and server transitions were observed."
+      },
+      {
+        "sequence": 5,
+        "type": "note",
+        "attempt": 1,
+        "kind": "error",
+        "source": "agent",
+        "detail": "A return movement lacked the expected client completion signal and a subsequent transition was not accepted."
+      },
+      {
+        "sequence": 6,
+        "type": "note",
+        "attempt": 1,
+        "kind": "comment",
+        "source": "user",
+        "detail": "The player emphasized waiting for the renderer and confirmed that the character had stopped."
+      },
+      {
+        "sequence": 7,
+        "type": "note",
+        "attempt": 1,
+        "kind": "result",
+        "source": "game",
+        "detail": "After confirmation, movement completion and the final return were observed."
+      },
+      {
+        "sequence": 8,
+        "type": "evaluation",
+        "attempt": 1,
+        "verdict": "success",
+        "feedback": "The player confirmed the result and described navigation as a shared map-to-map skill."
+      },
+      {
+        "sequence": 9,
+        "type": "session_published"
+      }
+    ]
+  }
+}

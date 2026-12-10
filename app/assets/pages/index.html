@@ -7,6 +7,7 @@
         html,
         body {
             pointer-events: none !important;
+            overflow-x: clip;
         }
 
         .chat-message {
@@ -54,7 +55,7 @@
             background: transparent;
             font-family: Arial, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 0 20px;
             user-select: none;
         }
 
@@ -341,7 +342,7 @@
             width: calc(100% + 40px);
             height: calc(100% + 40px);
             border: 2px dashed rgba(255, 59, 242, 0.4);
-            box-shadow: 0px 0px 100px rgba(122, 255, 251, 0.1);
+            box-shadow: 0px 0px 18px rgba(122, 255, 251, 0.1);
             border-radius: 100%;
             animation: rotate 30s linear infinite;
             content: "";
@@ -463,19 +464,22 @@
         <div class="bubble-dropdown" style="margin-left: 25px;">
             <div class="chat-message user">
                 <button id="startSyncBtn" class="movable-bubble mainbutton" type="button">
-                    <img width="94px" src="../main/square_90.png" />
+                    <img width="94px" src="../images/square_90.png" />
                 </button>
             </div>
             <div class="bubble-menu">
                 <button id="settingsBtn" class="misc-bubble menu-icon">
-                    <img src="../settings.png" width="38px" height="38px" />
+                    <img src="../images/settings.png" width="38px" height="38px" />
+                </button>
+                <button id="vmBtn" class="misc-bubble menu-icon">
+                    <img src="../images/coding.png" width="38px" height="38px" />
                 </button>
                 <button onclick="closeApp(event)" class="misc-bubble close-app">❌</button>
             </div>
         </div>
     </div>
 
-    <script src="./main.js"></script>
+    <script src="./js/main.js"></script>
     <script>
         const startSyncBtn = document.getElementById('startSyncBtn');
 
@@ -488,6 +492,12 @@
             e.preventDefault();
             e.stopPropagation();
             window.appContext.showSettings();
+        });
+
+        vmBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.appContext.showVm();
         });
 
         startSyncBtn.addEventListener("dblclick", async function (e) {
@@ -520,7 +530,7 @@
             if (ev.currentTarget.disabled) return;
             let elem = ev.currentTarget;
             elem.classList.add('disabled');
-           elem.disabled = true;
+            elem.disabled = true;
             const mainBtn = document.querySelector('.mainbutton');
             mainBtn.classList.add('disabled');
             return window.appContext.closeApp().then(() => {

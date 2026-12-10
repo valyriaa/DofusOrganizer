@@ -8,18 +8,21 @@ module.exports = class Sourcer {
     #historySourcer;
     #historySourcerHashFunc;
 
-    constructor(items = [], max = undefined, repeat = false) {
+    #sourcerPredicate;
+
+    constructor(items = [], max = undefined, repeat = false, sourcerPredicate = undefined) {
         this.#items = Array.isArray(items) ? items : [];
         this.#maxItems = max;
         if (this.#repeatable = repeat) {
             this.#repeatCopy = new Sourcer();
         }
+        this.#sourcerPredicate = sourcerPredicate;
         this.add = this.add.bind(this);
         this.next = this.next.bind(this);
         this.stillHas = this.stillHas.bind(this);
         this.return = this.return.bind(this);
     }
-    
+
     static generatorOrNull(...items) {
         let elements;
         if (!items || items.length == 0 || ((elements = items.filter(e => e && e != null)).length <= 0)) {
@@ -76,6 +79,15 @@ module.exports = class Sourcer {
     removePredicate(predicate) {
         if (typeof predicate == 'function') {
             let originalLength = this.#items.length;
+            this.#items = this.#items.filter(s => !this.#mergePredicate(predicate)(s));
+            return originalLength - this.#items.length;
+        }
+        return 0;
+    }
+
+    forceRemovePredicate(predicate) {
+        if (typeof predicate == 'function') {
+            let originalLength = this.#items.length;
             this.#items = this.#items.filter(s => !predicate(s));
             return originalLength - this.#items.length;
         }
@@ -92,6 +104,9 @@ module.exports = class Sourcer {
     }
 
     next(predicate) {
+
+        predicate = this.#mergePredicate(predicate)
+
         let _return, _next = this.#next(predicate);
         if (_next != undefined) {
             _return = _next;
@@ -107,12 +122,29 @@ module.exports = class Sourcer {
 
     popAll() {
         const copy = this.#items.slice();
+        if (this.#repeatable) {
+            while (this.stillHas()) {
+                this.#repeatCopy.add(this.next());
+            }
+        }
         this.#items = [];
         return copy;
     }
 
-    clear() {
+    clear(predicate) {
+        predicate = this.#mergePredicate(predicate)
+        if (typeof predicate == 'function') {
+            while (this.stillHasPredicate(predicate)) {
+                this.next(predicate);
+            }
+            return;
+        }
         this.#items = [];
+    }
+
+    clearRepeat(predicate) {
+        predicate = this.#mergePredicate(predicate)
+        this.#repeatCopy.clear(predicate);
     }
 
     last() {
@@ -124,6 +156,9 @@ module.exports = class Sourcer {
     }
 
     stillHas() {
+        if (this.#sourcerPredicate) {
+            return this.stillHasPredicate(this.#sourcerPredicate);
+        }
         return this.#prioritizedItems.length > 0 || this.#items.length > 0 || (this.#repeatable && this.#repeatCopy.stillHas());
     }
 
@@ -132,14 +167,23 @@ module.exports = class Sourcer {
     }
 
     stillHasPredicate(predicate) {
+        predicate = this.#mergePredicate(predicate)
         return this.#prioritizedItems.filter(predicate).length > 0 || this.#items.filter(predicate).length > 0 || (this.#repeatable && this.#repeatCopy.stillHasPredicate(predicate));
     }
 
     has(predicate) {
+
+        predicate = this.#mergePredicate(predicate)
+
         if (typeof predicate == 'function') {
             return this.#prioritizedItems.filter(predicate).length > 0 || this.#items.some(i => predicate(i)) || (this.#repeatable && this.#repeatCopy.has(predicate));
         }
-        return false;
+
+        return this.#items.includes(predicate) || this.#prioritizedItems.includes(predicate);
+    }
+
+    includes(item) {
+        return this.#prioritizedItems.includes(item) || this.#items.includes(item);
     }
 
     had(itemOrPredicate) {
@@ -149,7 +193,8 @@ module.exports = class Sourcer {
         else if (typeof itemOrPredicate == 'function') {
             return this.#historySourcer.has(itemOrPredicate);
         }
-        return this.#historySourcer.#items.some(e => this.#historySourcerHashFunc(e) == itemOrPredicate) || this.#historySourcer.#items.includes(itemOrPredicate);
+        return this.#historySourcer.#items.includes(itemOrPredicate) ||
+            this.#historySourcer.#items.some(e => this.#historySourcerHashFunc(e) == itemOrPredicate) || this.#historySourcer.#items.includes(itemOrPredicate);
     }
 
     return(items) {
@@ -184,6 +229,19 @@ module.exports = class Sourcer {
             return this.#items.shift();
         }
         return this.#nextByPredicate(predicate);
+    }
+
+    #mergePredicate(predicate) {
+        if (!this.#sourcerPredicate) {
+            return predicate || null;
+        }
+        else if (!predicate) {
+            return this.#sourcerPredicate;
+        }
+        let ref = this;
+        return function (...args) {
+            return ref.#sourcerPredicate(...args) && predicate(...args);
+        }
     }
 
     #nextByPredicate(predicate) {

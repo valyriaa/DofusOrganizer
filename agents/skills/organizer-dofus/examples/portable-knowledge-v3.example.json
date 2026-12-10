@@ -1,0 +1,43 @@
+{
+  "format": "organizer-dofus-recording",
+  "format_version": 3,
+  "id": "example-haven-bag-discovery",
+  "title": "Illustrative haven-bag discovery workflow",
+  "scope": {
+    "game": "unity",
+    "game_version": null,
+    "realm": "world",
+    "protocol_fingerprint": null
+  },
+  "game_knowledge": [
+    {
+      "id": "enter-haven-bag",
+      "kind": "workflow",
+      "topic": "entering a haven bag",
+      "claim": "An entry action can be investigated by comparing its outgoing request with the resulting map transition.",
+      "steps": ["Observe the action and its outcome.", "Resolve the current request from the schema and live evidence.", "Verify the result and renderer readiness."],
+      "status": "hypothesis",
+      "evidence": [{ "kind": "reasoning", "summary": "Illustrative example; this is not a completed training record." }]
+    }
+  ],
+  "protocol_knowledge": [
+    {
+      "id": "haven-bag-entry-candidate",
+      "semantic_type": "HavenBagEnterRequest",
+      "direction": "client_to_server",
+      "meaning": "Candidate request for entering a haven bag; verify the current schema and behavior.",
+      "status": "hypothesis",
+      "resolution_steps": ["Compare outgoing actions with resulting map transitions.", "Compare field numbers and types with the current original and exported schemas.", "Test competing explanations and user-evaluated outcomes."],
+      "evidence": [{ "kind": "schema", "summary": "The bundled original schema defines an owner field; applicability must be rechecked." }],
+      "fields": [
+        {
+          "semantic_path": ["owner"],
+          "role": "Possible owner identity; not established by one matching value.",
+          "resolution_steps": ["Compare field type and number, current actor identity and contrasting observations.", "Distinguish absent protobuf fields from displayed default values."],
+          "status": "hypothesis",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

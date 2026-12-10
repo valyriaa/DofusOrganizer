@@ -1,0 +1,2476 @@
+{
+  "_meta": {
+    "mappingRevision": "retro-static-v8",
+    "clientVersionScope": "all",
+    "scopeNote": "Shared across Retro client versions by project policy. This revision includes client-demonstrated rune-market tiers, generic smithmagic actions, four-field pod weights, and observed bank withdrawal plus Zaapi/dialog request fields; bump mappingRevision when route or parser/encoder semantics change.",
+    "protocol": {
+      "movement": {
+        "requestPrefix": "GA001",
+        "requestHeader": "GA",
+        "requestAction": "A",
+        "requestPayloadPrefix": "001",
+        "serverActionHeader": "GA",
+        "serverActionSuccessIndex": 1,
+        "serverActionSuccessValue": "1",
+        "serverActionActorIndex": 2,
+        "serverActionPathStartIndex": 3,
+        "serverActionStartCellMarker": "a",
+        "clientAckHeader": "GK",
+        "clientAckPrefix": "K",
+        "mapTransitionPrefix": ";2;",
+        "mapTransitionActorIndex": 2,
+        "cellCodeAlphabet": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_",
+        "pathDirectionCodes": "abcdefgh"
+      },
+      "rawOutgoingRoutes": [
+        "Basics.onPopupMessage",
+        "GameActions.onActions"
+      ],
+      "structuredOutgoingMessages": [
+        "ActionsMessage",
+        "LocalMovementMessage",
+        "ExchangeReadyMessage",
+        "ExchangeLeaveMessage",
+        "RequestMessage",
+        "BigStoreTypeItemsRequestMessage",
+        "BigStoreItemsListMessage",
+        "ItemMiddlePriceInBigStoreMessage",
+        "BigStoreBuyMessage",
+        "SubwayUseErrorMessage",
+        "DialogCreateMessage",
+        "DialogReplyMessage"
+      ],
+      "smithmagicOutgoing": {
+        "open_belt": {
+          "route": "GameActions.onActions",
+          "message": "ActionsMessage",
+          "prefix": "GA",
+          "fields": { "interactiveElementId": "interactiveElementId" },
+          "fixedFields": { "actionCode": 500, "skillId": 164 }
+        },
+        "open_item": {
+          "route": "GameActions.onActions",
+          "message": "ActionsMessage",
+          "prefix": "GA",
+          "fields": { "interactiveElementId": "interactiveElementId", "skillId": "skillId" },
+          "fixedFields": { "actionCode": 500 }
+        },
+        "put_item": {
+          "route": "Exchange.onLocalMovement",
+          "message": "LocalMovementMessage",
+          "prefix": "EMO",
+          "fields": { "sign": "sign", "uid": "uid", "quantity": "quantity" }
+        },
+        "put_rune": {
+          "route": "Exchange.onLocalMovement",
+          "message": "LocalMovementMessage",
+          "prefix": "EMO",
+          "fields": { "sign": "sign", "uid": "uid", "quantity": "quantity" }
+        },
+        "remove_item": {
+          "route": "Exchange.onLocalMovement",
+          "message": "LocalMovementMessage",
+          "prefix": "EMO",
+          "fields": { "sign": "sign", "uid": "uid", "quantity": "quantity" }
+        },
+        "fuse_once": {
+          "route": "Exchange.onReady",
+          "message": "ExchangeReadyMessage",
+          "prefix": "EK",
+          "fields": {}
+        },
+        "close": {
+          "route": "Exchange.onLeave",
+          "message": "ExchangeLeaveMessage",
+          "prefix": "EV",
+          "fields": {}
+        }
+      },
+      "bankOutgoing": {
+        "open_zaapi": {
+          "route": "GameActions.onActions",
+          "message": "ActionsMessage",
+          "prefix": "GA",
+          "fields": { "interactiveElementId": "interactiveElementId", "skillId": "skillId" },
+          "fixedFields": { "actionCode": 500 }
+        },
+        "use_subway": {
+          "route": "Subway.onUseError",
+          "message": "SubwayUseErrorMessage",
+          "prefix": "Wu",
+          "fields": { "mapId": "mapId" }
+        },
+        "open_bank_dialog": {
+          "route": "Dialog.onCreate",
+          "message": "DialogCreateMessage",
+          "prefix": "DC",
+          "fields": { "dialogId": "dialogId" }
+        },
+        "reply_bank_dialog": {
+          "route": "Dialog.onReply",
+          "message": "DialogReplyMessage",
+          "prefix": "DR",
+          "fields": { "questionId": "questionId", "replyId": "replyId" }
+        },
+        "deposit_bank": {
+          "route": "Exchange.onLocalMovement",
+          "message": "LocalMovementMessage",
+          "prefix": "EMO",
+          "fields": { "sign": "sign", "uid": "uid", "quantity": "quantity" }
+        },
+        "withdraw_bank": {
+          "route": "Exchange.onLocalMovement",
+          "message": "LocalMovementMessage",
+          "prefix": "EMO",
+          "fields": { "sign": "sign", "uid": "uid", "quantity": "quantity" }
+        }
+      },
+      "marketOutgoing": {
+        "open_market": {
+          "route": "Exchange.onRequest",
+          "message": "RequestMessage",
+          "prefix": "ER1",
+          "fields": { "targetId": "targetId" },
+          "fixedFields": { "requestType": 1 }
+        },
+        "market_type_list": {
+          "route": "Exchange.onBigStoreTypeItemsRequest",
+          "message": "BigStoreTypeItemsRequestMessage",
+          "prefix": "EHT",
+          "fields": { "typeId": "typeId" }
+        },
+        "market_items_list": {
+          "route": "Exchange.onBigStoreItemsList",
+          "message": "BigStoreItemsListMessage",
+          "prefix": "EHl",
+          "fields": { "templateId": "templateId" }
+        },
+        "market_average_price": {
+          "route": "Exchange.onItemMiddlePriceInBigStore",
+          "message": "ItemMiddlePriceInBigStoreMessage",
+          "prefix": "EHP",
+          "fields": { "templateId": "templateId" }
+        },
+        "buy_rune": {
+          "route": "Exchange.onBigStoreBuy",
+          "message": "BigStoreBuyMessage",
+          "prefix": "EHB",
+          "fields": { "listingUid": "listingUid", "quantity": "quantity", "price": "price" }
+        }
+      },
+      "stateRoutes": {
+        "characterSelected": { "manager": "Account", "handler": "onCharacterSelected" },
+        "characterStats": { "manager": "Account", "handler": "onStats" },
+        "characterLevel": { "manager": "Account", "handler": "onNewLevel" },
+        "inventoryWeight": { "manager": "Items", "handler": "onWeight" },
+        "spellList": { "manager": "Spells", "handler": "onList" },
+        "spellOptions": { "manager": "Spells", "handler": "onChangeOption" },
+        "specialization": { "manager": "Specialization", "handler": "onSet" },
+        "restrictions": { "manager": "Account", "handler": "onRestrictions" },
+        "mountExperience": { "manager": "Mount", "handler": "onXP" },
+        "mapData": { "manager": "Game", "handler": "onMapData" },
+        "mapLoaded": { "manager": "Game", "handler": "onMapLoaded" },
+        "movement": { "manager": "Game", "handler": "onMovement" }
+      },
+      "stateFieldMappings": {
+        "inventoryWeight": {
+          "route": "Items.onWeight",
+          "message": "WeightMessage",
+          "wireHeader": "Ow",
+          "worldStatePath": "character.inventoryWeight",
+          "fieldIndexes": { "currentValue": 0, "maxValue": 2 },
+          "legacyFieldIndexes": { "currentValue": 0, "maxValue": 1 },
+          "preserveAllFieldsAs": "reportedValues",
+          "updatePolicy": "replace_on_every_server_message",
+          "fieldMappingEvidence": "Items.onWeight packet capture reviewed; current/max positions corroborated against the live character pod display"
+        }
+      }
+    },
+    "source": "dofedex loader/dofus/aks/DataProcessor.as + managers (decompiled 1.41)",
+    "wire": "char0=type, char1=action, char2 often 'E'(error)/'K'(ok) flag OR sub-discriminator OR payload start",
+    "rule": "handler on<Name> -> <Name>Message (manager-prefixed when base shared/generic)",
+    "note": "coreRoutes follows the nested DataProcessor.as switch plus the demonstrated client-only EHT/EHB market requests; marketOutgoing records their structured-send authority, and these client routes are not asserted for server responses. subIndex/sub encode charAt() branches; '*' = default branch."
+  },
+  "types": {
+    "B": "Basics",
+    "A": "Account",
+    "G": "Game",
+    "c": "Chat",
+    "D": "Dialog",
+    "I": "Infos",
+    "S": "Spells",
+    "O": "Items",
+    "F": "Friends",
+    "i": "Enemies",
+    "K": "Key",
+    "J": "Job",
+    "E": "Exchange",
+    "h": "Houses",
+    "s": "Storages",
+    "e": "Emotes",
+    "d": "Documents",
+    "g": "Guild",
+    "W": "Subway",
+    "a": "Subareas",
+    "C": "Conquest",
+    "Z": "Specialization",
+    "f": "Fights",
+    "T": "Tutorial",
+    "Q": "Quests",
+    "P": "Party",
+    "R": "Mount",
+    "H": "aks",
+    "p": "aks",
+    "q": "aks",
+    "r": "aks",
+    "M": "aks",
+    "k": "aks"
+  },
+  "coreRoutes": {
+    "B": {
+      "A": {
+        "subIndex": 2,
+        "sub": {
+          "T": "Basics.onAuthorizedCommand",
+          "L": "Basics.onAuthorizedLine",
+          "P": "Basics.onAuthorizedCommandPrompt",
+          "C": "Basics.onAuthorizedCommandClear",
+          "E": "Basics.onAuthorizedCommand",
+          "I": {
+            "subIndex": 3,
+            "sub": {
+              "O": "Basics.onAuthorizedInterfaceOpen",
+              "C": "Basics.onAuthorizedInterfaceClose"
+            }
+          }
+        }
+      },
+      "r": "Basics.onReportInfos",
+      "T": "Basics.onReferenceTime",
+      "D": "Basics.onDate",
+      "W": "Basics.onWhoIs",
+      "P": "Basics.onSubscriberRestriction",
+      "C": "Basics.onFileCheck",
+      "p": "Basics.onAveragePing",
+      "M": "Basics.onPopupMessage"
+    },
+    "A": {
+      "c": "Account.onCommunity",
+      "d": "Account.onDofusPseudo",
+      "l": "Account.onLogin",
+      "L": "Account.onCharactersList",
+      "x": "Account.onServersList",
+      "A": "Account.onCharacterAdd",
+      "T": "Account.onTicketResponse",
+      "X": "Account.onSelectServer",
+      "Y": "Account.onSelectServer",
+      "Z": "Account.onSelectServerMinimal",
+      "S": "Account.onCharacterSelected",
+      "s": "Account.onStats",
+      "N": "Account.onNewLevel",
+      "R": "Account.onRestrictions",
+      "H": "Account.onHosts",
+      "r": "Account.onRescue",
+      "g": "Account.onGiftsList",
+      "G": "Account.onGiftStored",
+      "q": "Account.onQueue",
+      "f": "Account.onNewQueue",
+      "V": "Account.onRegionalVersion",
+      "P": "Account.onCharacterNameGenerated",
+      "K": "Account.onKey",
+      "Q": "Account.onSecretQuestion",
+      "D": "Account.onCharacterDelete",
+      "M": {
+        "subIndex": 2,
+        "sub": {
+          "?": "Account.onCharactersMigrationAskConfirm",
+          "*": "Account.onCharactersList"
+        }
+      },
+      "F": "Account.onFriendServerList",
+      "m": "Account.onMiniClipInfo"
+    },
+    "G": {
+      "C": "Game.onCreate",
+      "J": "Game.onJoin",
+      "P": "Game.onPositionStart",
+      "R": "Game.onReady",
+      "S": "Game.onStartToPlay",
+      "E": "Game.onEnd",
+      "M": "Game.onMovement",
+      "c": "Game.onChallenge",
+      "t": "Game.onTeam",
+      "V": "Game.onLeave",
+      "f": "Game.onFlag",
+      "I": {
+        "subIndex": 2,
+        "sub": {
+          "C": "Game.onPlayersCoordinates",
+          "E": "Game.onEffect",
+          "e": "Game.onClearAllEffect",
+          "*": "Game.onPVP"
+        }
+      },
+      "D": {
+        "subIndex": 2,
+        "sub": {
+          "M": "Game.onMapData",
+          "K": "Game.onMapLoaded",
+          "C": "Game.onCellData",
+          "Z": "Game.onZoneData",
+          "O": "Game.onCellObject",
+          "F": "Game.onFrameObject2",
+          "E": "Game.onFrameObjectExternal"
+        }
+      },
+      "d": {
+        "subIndex": 3,
+        "sub": {
+          "K": "Game.onFightChallengeUpdate",
+          "O": "Game.onFightChallengeUpdate",
+          "*": "Game.onFightChallenge"
+        }
+      },
+      "A": {
+        "subIndex": 2,
+        "sub": {
+          "S": "GameActions.onActionsStart",
+          "F": "GameActions.onActionsFinish",
+          "*": "GameActions.onActions"
+        }
+      },
+      "T": {
+        "subIndex": 2,
+        "sub": {
+          "S": "Game.onTurnStart",
+          "F": "Game.onTurnFinish",
+          "L": "Game.onTurnlist",
+          "M": "Game.onTurnMiddle",
+          "R": "Game.onTurnReady"
+        }
+      },
+      "X": "Game.onExtraClip",
+      "o": "Game.onFightOption",
+      "O": "Game.onGameOver"
+    },
+    "c": {
+      "M": "Chat.onMessage",
+      "s": "Chat.onServerMessage",
+      "S": "Chat.onSmiley",
+      "C": "Chat.onSubscribeChannel"
+    },
+    "D": {
+      "A": "Dialog.onCustomAction",
+      "C": "Dialog.onCreate",
+      "Q": "Dialog.onQuestion",
+      "R": "Dialog.onReply",
+      "V": "Dialog.onLeave",
+      "P": "Dialog.onPause"
+    },
+    "I": {
+      "M": "Infos.onInfoMaps",
+      "C": "Infos.onInfoCompass",
+      "H": "Infos.onInfoCoordinatespHighlight",
+      "m": "Infos.onMessage",
+      "Q": "Infos.onQuantity",
+      "O": "Infos.onObject",
+      "L": {
+        "subIndex": 2,
+        "sub": {
+          "S": "Infos.onLifeRestoreTimerStart",
+          "F": "Infos.onLifeRestoreTimerFinish"
+        }
+      }
+    },
+    "S": {
+      "L": {
+        "subIndex": 2,
+        "sub": {
+          "o": "Spells.onChangeOption",
+          "*": "Spells.onList"
+        }
+      },
+      "U": "Spells.onUpgradeSpell",
+      "B": "Spells.onSpellBoost",
+      "F": "Spells.onSpellForget"
+    },
+    "O": {
+      "a": "Items.onAccessories",
+      "D": "Items.onDrop",
+      "A": "Items.onAdd",
+      "C": "Items.onChange",
+      "R": "Items.onRemove",
+      "Q": "Items.onQuantity",
+      "M": "Items.onMovement",
+      "T": "Items.onTool",
+      "w": "Items.onWeight",
+      "S": "Items.onItemSet",
+      "K": "Items.onItemUseCondition",
+      "F": "Items.onItemFound"
+    },
+    "F": {
+      "A": "Friends.onAddFriend",
+      "D": "Friends.onRemoveFriend",
+      "L": "Friends.onFriendsList",
+      "S": "Friends.onSpouse",
+      "O": "Friends.onNotifyChange"
+    },
+    "i": {
+      "A": "Enemies.onAddEnemy",
+      "D": "Enemies.onRemoveEnemy",
+      "L": "Enemies.onEnemiesList"
+    },
+    "K": {
+      "C": "Key.onCreate",
+      "K": "Key.onKey",
+      "V": "Key.onLeave"
+    },
+    "J": {
+      "X": "Job.onXP",
+      "N": "Job.onLevel",
+      "R": "Job.onRemove",
+      "O": "Job.onOptions",
+      "S": "Job.onSkills"
+    },
+    "E": {
+      "R": "Exchange.onRequest",
+      "K": "Exchange.onReady",
+      "V": "Exchange.onLeave",
+      "C": "Exchange.onCreate",
+      "c": "Exchange.onCraft",
+      "M": "Exchange.onLocalMovement",
+      "m": "Exchange.onDistantMovement",
+      "r": "Exchange.onCoopMovement",
+      "p": "Exchange.onPayMovement",
+      "s": "Exchange.onStorageMovement",
+      "i": "Exchange.onPlayerShopMovement",
+      "W": "Exchange.onCraftPublicMode",
+      "e": "Exchange.onMountStorage",
+      "f": "Exchange.onMountPark",
+      "w": "Exchange.onMountPods",
+      "L": "Exchange.onList",
+      "S": "Exchange.onSell",
+      "B": "Exchange.onBuy",
+      "q": "Exchange.onAskOfflineExchange",
+        "H": {
+          "subIndex": 2,
+          "sub": {
+            "B": "Exchange.onBigStoreBuy",
+            "L": "Exchange.onBigStoreTypeItemsList",
+            "M": "Exchange.onBigStoreTypeItemsMovement",
+            "T": "Exchange.onBigStoreTypeItemsRequest",
+            "l": "Exchange.onBigStoreItemsList",
+          "m": "Exchange.onBigStoreItemsMovement",
+          "P": "Exchange.onItemMiddlePriceInBigStore",
+          "S": "Exchange.onSearch"
+        }
+      },
+      "J": "Exchange.onCrafterListChanged",
+      "j": "Exchange.onCrafterReference",
+      "A": "Exchange.onCraftLoop",
+      "a": "Exchange.onCraftLoopEnd"
+    },
+    "h": {
+      "P": "Houses.onProperties",
+      "X": "Houses.onLockedProperty",
+      "C": "Houses.onCreate",
+      "S": "Houses.onSell",
+      "B": "Houses.onBuy",
+      "V": "Houses.onLeave",
+      "G": "Houses.onGuildInfos",
+      "L": "Houses.onList"
+    },
+    "s": {
+      "L": "Storages.onList",
+      "X": "Storages.onLockedProperty"
+    },
+    "e": {
+      "U": "Emotes.onUse",
+      "L": "Emotes.onList",
+      "A": "Emotes.onAdd",
+      "R": "Emotes.onRemove",
+      "D": "Emotes.onDirection"
+    },
+    "d": {
+      "C": "Documents.onCreate",
+      "V": "Documents.onLeave"
+    },
+    "g": {
+      "n": "Guild.onNew",
+      "C": "Guild.onCreate",
+      "S": "Guild.onStats",
+      "I": {
+        "subIndex": 2,
+        "sub": {
+          "G": "Guild.onInfosGeneral",
+          "M": "Guild.onInfosMembers",
+          "B": "Guild.onInfosBoosts",
+          "F": "Guild.onInfosMountPark",
+          "T": {
+            "subIndex": 3,
+            "sub": {
+              "M": "Guild.onInfosTaxCollectorsMovement",
+              "P": "Guild.onInfosTaxCollectorsPlayers",
+              "p": "Guild.onInfosTaxCollectorsAttackers"
+            }
+          },
+          "H": "Guild.onInfosHouses"
+        }
+      },
+      "J": {
+        "subIndex": 2,
+        "sub": {
+          "E": "Guild.onJoinError",
+          "R": "Guild.onRequestLocal",
+          "r": "Guild.onRequestDistant",
+          "K": "Guild.onJoinOk",
+          "*": "Guild.onJoinDistantOk"
+        }
+      },
+      "V": "Guild.onLeave",
+      "K": "Guild.onBann",
+      "H": "Guild.onHireTaxCollector",
+      "A": "Guild.onTaxCollectorAttacked",
+      "T": "Guild.onTaxCollectorInfo",
+      "U": "Guild.onUserInterfaceOpen"
+    },
+    "W": {
+      "C": "Waypoints.onCreate",
+      "V": "Waypoints.onLeave",
+      "U": "Waypoints.onUseError",
+      "c": "Subway.onCreate",
+      "v": "Subway.onLeave",
+      "u": "Subway.onUseError",
+      "p": "Subway.onPrismCreate",
+      "w": "Subway.onPrismLeave"
+    },
+    "a": {
+      "m": "Subareas.onAlignmentModification",
+      "M": "Conquest.onAreaAlignmentChanged",
+      "L": "Subareas.onList"
+    },
+    "C": {
+      "I": {
+        "subIndex": 2,
+        "sub": {
+          "J": "Conquest.onPrismInfosJoined",
+          "V": "Conquest.onPrismInfosClosing"
+        }
+      },
+      "B": "Conquest.onConquestBonus",
+      "A": "Conquest.onPrismAttacked",
+      "S": "Conquest.onPrismSurvived",
+      "D": "Conquest.onPrismDead",
+      "P": "Conquest.onPrismFightAddPlayer",
+      "p": "Conquest.onPrismFightAddEnemy",
+      "W": "Conquest.onWorldData",
+      "b": "Conquest.onConquestBalance"
+    },
+    "Z": {
+      "S": "Specialization.onSet",
+      "C": "Specialization.onChange"
+    },
+    "f": {
+      "C": "Fights.onCount",
+      "L": "Fights.onList",
+      "D": "Fights.onDetails"
+    },
+    "T": {
+      "T": "Tutorial.onShowTip",
+      "B": "Tutorial.onGameBegin",
+      "C": "Tutorial.onCreate"
+    },
+    "Q": {
+      "L": "Quests.onList",
+      "S": "Quests.onStep"
+    },
+    "P": {
+      "L": "Party.onLeader",
+      "R": "Party.onRefuse",
+      "A": "Party.onAccept",
+      "C": "Party.onCreate",
+      "V": "Party.onLeave",
+      "F": "Party.onFollow",
+      "M": "Party.onMovement",
+      "I": "Party.onInvite"
+    },
+    "R": {
+      "e": "Mount.onEquip",
+      "x": "Mount.onXP",
+      "n": "Mount.onName",
+      "d": "Mount.onData",
+      "p": "Mount.onMountPark",
+      "D": "Mount.onMountParkBuy",
+      "v": "Mount.onLeave",
+      "r": "Mount.onRidingState"
+    },
+    "H": {
+      "C": {
+        "aks": "onHelloConnectionServer",
+        "payloadStart": 2
+      },
+      "G": {
+        "aks": "onHelloGameServer",
+        "payloadStart": 2
+      }
+    },
+    "p": {
+      "*": {
+        "aks": "onPong"
+      }
+    },
+    "q": {
+      "*": {
+        "aks": "onQuickPong"
+      }
+    },
+    "r": {
+      "*": {
+        "aks": "sendRpong",
+        "payloadStart": 5
+      }
+    },
+    "M": {
+      "*": {
+        "aks": "onServerMessage",
+        "payloadStart": 1
+      }
+    },
+    "k": {
+      "*": {
+        "aks": "onServerWillDisconnect"
+      }
+    }
+  },
+  "handlers": {
+    "Account.onCharacterAdd": {
+      "manager": "Account",
+      "method": "onCharacterAdd",
+      "message": "CharacterAddMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onCharacterDelete": {
+      "manager": "Account",
+      "method": "onCharacterDelete",
+      "message": "CharacterDeleteMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onCharacterNameGenerated": {
+      "manager": "Account",
+      "method": "onCharacterNameGenerated",
+      "message": "CharacterNameGeneratedMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onCharacterSelected": {
+      "manager": "Account",
+      "method": "onCharacterSelected",
+      "message": "CharacterSelectedMessage",
+      "payloadStart": 4,
+      "errorFlag": true
+    },
+    "Account.onCharactersList": {
+      "manager": "Account",
+      "method": "onCharactersList",
+      "message": "CharactersListMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onCharactersMigrationAskConfirm": {
+      "manager": "Account",
+      "method": "onCharactersMigrationAskConfirm",
+      "message": "CharactersMigrationAskConfirmMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Account.onCommunity": {
+      "manager": "Account",
+      "method": "onCommunity",
+      "message": "CommunityMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onDofusPseudo": {
+      "manager": "Account",
+      "method": "onDofusPseudo",
+      "message": "DofusPseudoMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onFriendServerList": {
+      "manager": "Account",
+      "method": "onFriendServerList",
+      "message": "FriendServerListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onGiftStored": {
+      "manager": "Account",
+      "method": "onGiftStored",
+      "message": "GiftStoredMessage",
+      "payloadStart": null,
+      "errorFlag": true
+    },
+    "Account.onGiftsList": {
+      "manager": "Account",
+      "method": "onGiftsList",
+      "message": "GiftsListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onHosts": {
+      "manager": "Account",
+      "method": "onHosts",
+      "message": "HostsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onKey": {
+      "manager": "Account",
+      "method": "onKey",
+      "message": "AccountKeyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onLogin": {
+      "manager": "Account",
+      "method": "onLogin",
+      "message": "LoginMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onMiniClipInfo": {
+      "manager": "Account",
+      "method": "onMiniClipInfo",
+      "message": "MiniClipInfoMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Account.onNewLevel": {
+      "manager": "Account",
+      "method": "onNewLevel",
+      "message": "NewLevelMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onNewQueue": {
+      "manager": "Account",
+      "method": "onNewQueue",
+      "message": "NewQueueMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onQueue": {
+      "manager": "Account",
+      "method": "onQueue",
+      "message": "QueueMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onRegionalVersion": {
+      "manager": "Account",
+      "method": "onRegionalVersion",
+      "message": "RegionalVersionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onRescue": {
+      "manager": "Account",
+      "method": "onRescue",
+      "message": "RescueMessage",
+      "payloadStart": null,
+      "errorFlag": true
+    },
+    "Account.onRestrictions": {
+      "manager": "Account",
+      "method": "onRestrictions",
+      "message": "RestrictionsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onSecretQuestion": {
+      "manager": "Account",
+      "method": "onSecretQuestion",
+      "message": "SecretQuestionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onSelectServer": {
+      "manager": "Account",
+      "method": "onSelectServer",
+      "message": "SelectServerMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onSelectServerMinimal": {
+      "manager": "Account",
+      "method": "onSelectServerMinimal",
+      "message": "SelectServerMinimalMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Account.onServersList": {
+      "manager": "Account",
+      "method": "onServersList",
+      "message": "ServersListMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Account.onStats": {
+      "manager": "Account",
+      "method": "onStats",
+      "message": "AccountStatsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Account.onTicketResponse": {
+      "manager": "Account",
+      "method": "onTicketResponse",
+      "message": "TicketResponseMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Basics.onAuthorizedCommand": {
+      "manager": "Basics",
+      "method": "onAuthorizedCommand",
+      "message": "AuthorizedCommandMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Basics.onAuthorizedCommandClear": {
+      "manager": "Basics",
+      "method": "onAuthorizedCommandClear",
+      "message": "AuthorizedCommandClearMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Basics.onAuthorizedCommandPrompt": {
+      "manager": "Basics",
+      "method": "onAuthorizedCommandPrompt",
+      "message": "AuthorizedCommandPromptMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Basics.onAuthorizedInterfaceClose": {
+      "manager": "Basics",
+      "method": "onAuthorizedInterfaceClose",
+      "message": "AuthorizedInterfaceCloseMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Basics.onAuthorizedInterfaceOpen": {
+      "manager": "Basics",
+      "method": "onAuthorizedInterfaceOpen",
+      "message": "AuthorizedInterfaceOpenMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Basics.onAuthorizedLine": {
+      "manager": "Basics",
+      "method": "onAuthorizedLine",
+      "message": "AuthorizedLineMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Basics.onAveragePing": {
+      "manager": "Basics",
+      "method": "onAveragePing",
+      "message": "AveragePingMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onDate": {
+      "manager": "Basics",
+      "method": "onDate",
+      "message": "DateMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onFileCheck": {
+      "manager": "Basics",
+      "method": "onFileCheck",
+      "message": "FileCheckMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onPopupMessage": {
+      "manager": "Basics",
+      "method": "onPopupMessage",
+      "message": "PopupMessageMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onReferenceTime": {
+      "manager": "Basics",
+      "method": "onReferenceTime",
+      "message": "ReferenceTimeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onReportInfos": {
+      "manager": "Basics",
+      "method": "onReportInfos",
+      "message": "ReportInfosMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onSubscriberRestriction": {
+      "manager": "Basics",
+      "method": "onSubscriberRestriction",
+      "message": "SubscriberRestrictionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Basics.onWhoIs": {
+      "manager": "Basics",
+      "method": "onWhoIs",
+      "message": "WhoIsMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Chat.onMessage": {
+      "manager": "Chat",
+      "method": "onMessage",
+      "message": "ChatMessageMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Chat.onServerMessage": {
+      "manager": "Chat",
+      "method": "onServerMessage",
+      "message": "ServerMessageMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Chat.onSmiley": {
+      "manager": "Chat",
+      "method": "onSmiley",
+      "message": "SmileyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Chat.onSubscribeChannel": {
+      "manager": "Chat",
+      "method": "onSubscribeChannel",
+      "message": "SubscribeChannelMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onAreaAlignmentChanged": {
+      "manager": "Conquest",
+      "method": "onAreaAlignmentChanged",
+      "message": "AreaAlignmentChangedMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onConquestBalance": {
+      "manager": "Conquest",
+      "method": "onConquestBalance",
+      "message": "ConquestBalanceMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onConquestBonus": {
+      "manager": "Conquest",
+      "method": "onConquestBonus",
+      "message": "ConquestBonusMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onPrismAttacked": {
+      "manager": "Conquest",
+      "method": "onPrismAttacked",
+      "message": "PrismAttackedMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onPrismDead": {
+      "manager": "Conquest",
+      "method": "onPrismDead",
+      "message": "PrismDeadMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onPrismFightAddEnemy": {
+      "manager": "Conquest",
+      "method": "onPrismFightAddEnemy",
+      "message": "PrismFightAddEnemyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onPrismFightAddPlayer": {
+      "manager": "Conquest",
+      "method": "onPrismFightAddPlayer",
+      "message": "PrismFightAddPlayerMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onPrismInfosClosing": {
+      "manager": "Conquest",
+      "method": "onPrismInfosClosing",
+      "message": "PrismInfosClosingMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Conquest.onPrismInfosJoined": {
+      "manager": "Conquest",
+      "method": "onPrismInfosJoined",
+      "message": "PrismInfosJoinedMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Conquest.onPrismSurvived": {
+      "manager": "Conquest",
+      "method": "onPrismSurvived",
+      "message": "PrismSurvivedMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Conquest.onWorldData": {
+      "manager": "Conquest",
+      "method": "onWorldData",
+      "message": "WorldDataMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Dialog.onCreate": {
+      "manager": "Dialog",
+      "method": "onCreate",
+      "message": "DialogCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Dialog.onCustomAction": {
+      "manager": "Dialog",
+      "method": "onCustomAction",
+      "message": "DialogCustomActionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Dialog.onLeave": {
+      "manager": "Dialog",
+      "method": "onLeave",
+      "message": "DialogLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Dialog.onPause": {
+      "manager": "Dialog",
+      "method": "onPause",
+      "message": "DialogPauseMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Dialog.onQuestion": {
+      "manager": "Dialog",
+      "method": "onQuestion",
+      "message": "DialogQuestionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Dialog.onReply": {
+      "manager": "Dialog",
+      "method": "onReply",
+      "message": "DialogReplyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Documents.onCreate": {
+      "manager": "Documents",
+      "method": "onCreate",
+      "message": "DocumentsCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Documents.onLeave": {
+      "manager": "Documents",
+      "method": "onLeave",
+      "message": "DocumentsLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Emotes.onAdd": {
+      "manager": "Emotes",
+      "method": "onAdd",
+      "message": "EmotesAddMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Emotes.onDirection": {
+      "manager": "Emotes",
+      "method": "onDirection",
+      "message": "DirectionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Emotes.onList": {
+      "manager": "Emotes",
+      "method": "onList",
+      "message": "EmotesListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Emotes.onRemove": {
+      "manager": "Emotes",
+      "method": "onRemove",
+      "message": "EmotesRemoveMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Emotes.onUse": {
+      "manager": "Emotes",
+      "method": "onUse",
+      "message": "UseMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Enemies.onAddEnemy": {
+      "manager": "Enemies",
+      "method": "onAddEnemy",
+      "message": "AddEnemyMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Enemies.onEnemiesList": {
+      "manager": "Enemies",
+      "method": "onEnemiesList",
+      "message": "EnemiesListMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Enemies.onRemoveEnemy": {
+      "manager": "Enemies",
+      "method": "onRemoveEnemy",
+      "message": "RemoveEnemyMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onAskOfflineExchange": {
+      "manager": "Exchange",
+      "method": "onAskOfflineExchange",
+      "message": "AskOfflineExchangeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onBigStoreItemsList": {
+      "manager": "Exchange",
+      "method": "onBigStoreItemsList",
+      "message": "BigStoreItemsListMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onBigStoreBuy": {
+      "manager": "Exchange",
+      "method": "onBigStoreBuy",
+      "message": "BigStoreBuyMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onBigStoreItemsMovement": {
+      "manager": "Exchange",
+      "method": "onBigStoreItemsMovement",
+      "message": "BigStoreItemsMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onBigStoreTypeItemsList": {
+      "manager": "Exchange",
+      "method": "onBigStoreTypeItemsList",
+      "message": "BigStoreTypeItemsListMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onBigStoreTypeItemsRequest": {
+      "manager": "Exchange",
+      "method": "onBigStoreTypeItemsRequest",
+      "message": "BigStoreTypeItemsRequestMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onBigStoreTypeItemsMovement": {
+      "manager": "Exchange",
+      "method": "onBigStoreTypeItemsMovement",
+      "message": "BigStoreTypeItemsMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onBuy": {
+      "manager": "Exchange",
+      "method": "onBuy",
+      "message": "ExchangeBuyMessage",
+      "payloadStart": null,
+      "errorFlag": true
+    },
+    "Exchange.onCoopMovement": {
+      "manager": "Exchange",
+      "method": "onCoopMovement",
+      "message": "CoopMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onCraft": {
+      "manager": "Exchange",
+      "method": "onCraft",
+      "message": "CraftMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onCraftLoop": {
+      "manager": "Exchange",
+      "method": "onCraftLoop",
+      "message": "CraftLoopMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onCraftLoopEnd": {
+      "manager": "Exchange",
+      "method": "onCraftLoopEnd",
+      "message": "CraftLoopEndMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onCraftPublicMode": {
+      "manager": "Exchange",
+      "method": "onCraftPublicMode",
+      "message": "CraftPublicModeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onCrafterListChanged": {
+      "manager": "Exchange",
+      "method": "onCrafterListChanged",
+      "message": "CrafterListChangedMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onCrafterReference": {
+      "manager": "Exchange",
+      "method": "onCrafterReference",
+      "message": "CrafterReferenceMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onCreate": {
+      "manager": "Exchange",
+      "method": "onCreate",
+      "message": "ExchangeCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onDistantMovement": {
+      "manager": "Exchange",
+      "method": "onDistantMovement",
+      "message": "DistantMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onItemMiddlePriceInBigStore": {
+      "manager": "Exchange",
+      "method": "onItemMiddlePriceInBigStore",
+      "message": "ItemMiddlePriceInBigStoreMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onLeave": {
+      "manager": "Exchange",
+      "method": "onLeave",
+      "message": "ExchangeLeaveMessage",
+      "payloadStart": 2,
+      "errorFlag": true
+    },
+    "Exchange.onList": {
+      "manager": "Exchange",
+      "method": "onList",
+      "message": "ExchangeListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onLocalMovement": {
+      "manager": "Exchange",
+      "method": "onLocalMovement",
+      "message": "LocalMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onMountPark": {
+      "manager": "Exchange",
+      "method": "onMountPark",
+      "message": "ExchangeMountParkMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onMountPods": {
+      "manager": "Exchange",
+      "method": "onMountPods",
+      "message": "MountPodsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onMountStorage": {
+      "manager": "Exchange",
+      "method": "onMountStorage",
+      "message": "MountStorageMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onPayMovement": {
+      "manager": "Exchange",
+      "method": "onPayMovement",
+      "message": "PayMovementMessage",
+      "payloadStart": 2,
+      "errorFlag": true
+    },
+    "Exchange.onPlayerShopMovement": {
+      "manager": "Exchange",
+      "method": "onPlayerShopMovement",
+      "message": "PlayerShopMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onReady": {
+      "manager": "Exchange",
+      "method": "onReady",
+      "message": "ExchangeReadyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Exchange.onRequest": {
+      "manager": "Exchange",
+      "method": "onRequest",
+      "message": "RequestMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Exchange.onSearch": {
+      "manager": "Exchange",
+      "method": "onSearch",
+      "message": "SearchMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Exchange.onSell": {
+      "manager": "Exchange",
+      "method": "onSell",
+      "message": "ExchangeSellMessage",
+      "payloadStart": null,
+      "errorFlag": true
+    },
+    "Exchange.onStorageMovement": {
+      "manager": "Exchange",
+      "method": "onStorageMovement",
+      "message": "StorageMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Fights.onCount": {
+      "manager": "Fights",
+      "method": "onCount",
+      "message": "FightsCountMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Fights.onDetails": {
+      "manager": "Fights",
+      "method": "onDetails",
+      "message": "FightsDetailsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Fights.onList": {
+      "manager": "Fights",
+      "method": "onList",
+      "message": "FightsListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Friends.onAddFriend": {
+      "manager": "Friends",
+      "method": "onAddFriend",
+      "message": "AddFriendMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Friends.onFriendsList": {
+      "manager": "Friends",
+      "method": "onFriendsList",
+      "message": "FriendsListMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Friends.onNotifyChange": {
+      "manager": "Friends",
+      "method": "onNotifyChange",
+      "message": "NotifyChangeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Friends.onRemoveFriend": {
+      "manager": "Friends",
+      "method": "onRemoveFriend",
+      "message": "RemoveFriendMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Friends.onSpouse": {
+      "manager": "Friends",
+      "method": "onSpouse",
+      "message": "SpouseMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onCellData": {
+      "manager": "Game",
+      "method": "onCellData",
+      "message": "CellDataMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onCellObject": {
+      "manager": "Game",
+      "method": "onCellObject",
+      "message": "CellObjectMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onChallenge": {
+      "manager": "Game",
+      "method": "onChallenge",
+      "message": "ChallengeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onClearAllEffect": {
+      "manager": "Game",
+      "method": "onClearAllEffect",
+      "message": "ClearAllEffectMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onCreate": {
+      "manager": "Game",
+      "method": "onCreate",
+      "message": "GameCreateMessage",
+      "payloadStart": 4,
+      "errorFlag": true
+    },
+    "Game.onEffect": {
+      "manager": "Game",
+      "method": "onEffect",
+      "message": "EffectMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onEnd": {
+      "manager": "Game",
+      "method": "onEnd",
+      "message": "EndMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onExtraClip": {
+      "manager": "Game",
+      "method": "onExtraClip",
+      "message": "ExtraClipMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onFightChallenge": {
+      "manager": "Game",
+      "method": "onFightChallenge",
+      "message": "FightChallengeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onFightChallengeUpdate": {
+      "manager": "Game",
+      "method": "onFightChallengeUpdate",
+      "message": "FightChallengeUpdateMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onFightOption": {
+      "manager": "Game",
+      "method": "onFightOption",
+      "message": "FightOptionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onFlag": {
+      "manager": "Game",
+      "method": "onFlag",
+      "message": "FlagMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onFrameObject2": {
+      "manager": "Game",
+      "method": "onFrameObject2",
+      "message": "FrameObject2Message",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onFrameObjectExternal": {
+      "manager": "Game",
+      "method": "onFrameObjectExternal",
+      "message": "FrameObjectExternalMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onGameOver": {
+      "manager": "Game",
+      "method": "onGameOver",
+      "message": "GameOverMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Game.onJoin": {
+      "manager": "Game",
+      "method": "onJoin",
+      "message": "GameJoinMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onLeave": {
+      "manager": "Game",
+      "method": "onLeave",
+      "message": "GameLeaveMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onMapData": {
+      "manager": "Game",
+      "method": "onMapData",
+      "message": "MapDataMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onMapLoaded": {
+      "manager": "Game",
+      "method": "onMapLoaded",
+      "message": "MapLoadedMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Game.onMovement": {
+      "manager": "Game",
+      "method": "onMovement",
+      "message": "GameMovementMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onPVP": {
+      "manager": "Game",
+      "method": "onPVP",
+      "message": "PVPMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onPlayersCoordinates": {
+      "manager": "Game",
+      "method": "onPlayersCoordinates",
+      "message": "PlayersCoordinatesMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onPositionStart": {
+      "manager": "Game",
+      "method": "onPositionStart",
+      "message": "PositionStartMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onReady": {
+      "manager": "Game",
+      "method": "onReady",
+      "message": "GameReadyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onStartToPlay": {
+      "manager": "Game",
+      "method": "onStartToPlay",
+      "message": "StartToPlayMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Game.onTeam": {
+      "manager": "Game",
+      "method": "onTeam",
+      "message": "TeamMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Game.onTurnFinish": {
+      "manager": "Game",
+      "method": "onTurnFinish",
+      "message": "TurnFinishMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onTurnMiddle": {
+      "manager": "Game",
+      "method": "onTurnMiddle",
+      "message": "TurnMiddleMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onTurnReady": {
+      "manager": "Game",
+      "method": "onTurnReady",
+      "message": "TurnReadyMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onTurnStart": {
+      "manager": "Game",
+      "method": "onTurnStart",
+      "message": "TurnStartMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Game.onTurnlist": {
+      "manager": "Game",
+      "method": "onTurnlist",
+      "message": "TurnlistMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Game.onZoneData": {
+      "manager": "Game",
+      "method": "onZoneData",
+      "message": "ZoneDataMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "GameActions.onActions": {
+      "manager": "GameActions",
+      "method": "onActions",
+      "message": "ActionsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "GameActions.onActionsFinish": {
+      "manager": "GameActions",
+      "method": "onActionsFinish",
+      "message": "ActionsFinishMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "GameActions.onActionsStart": {
+      "manager": "GameActions",
+      "method": "onActionsStart",
+      "message": "ActionsStartMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onBann": {
+      "manager": "Guild",
+      "method": "onBann",
+      "message": "GuildBannMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Guild.onCreate": {
+      "manager": "Guild",
+      "method": "onCreate",
+      "message": "GuildCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Guild.onHireTaxCollector": {
+      "manager": "Guild",
+      "method": "onHireTaxCollector",
+      "message": "HireTaxCollectorMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Guild.onInfosBoosts": {
+      "manager": "Guild",
+      "method": "onInfosBoosts",
+      "message": "InfosBoostsMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onInfosGeneral": {
+      "manager": "Guild",
+      "method": "onInfosGeneral",
+      "message": "InfosGeneralMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onInfosHouses": {
+      "manager": "Guild",
+      "method": "onInfosHouses",
+      "message": "InfosHousesMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onInfosMembers": {
+      "manager": "Guild",
+      "method": "onInfosMembers",
+      "message": "InfosMembersMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onInfosMountPark": {
+      "manager": "Guild",
+      "method": "onInfosMountPark",
+      "message": "InfosMountParkMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onInfosTaxCollectorsAttackers": {
+      "manager": "Guild",
+      "method": "onInfosTaxCollectorsAttackers",
+      "message": "InfosTaxCollectorsAttackersMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Guild.onInfosTaxCollectorsMovement": {
+      "manager": "Guild",
+      "method": "onInfosTaxCollectorsMovement",
+      "message": "InfosTaxCollectorsMovementMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Guild.onInfosTaxCollectorsPlayers": {
+      "manager": "Guild",
+      "method": "onInfosTaxCollectorsPlayers",
+      "message": "InfosTaxCollectorsPlayersMessage",
+      "payloadStart": 4,
+      "errorFlag": false
+    },
+    "Guild.onJoinDistantOk": {
+      "manager": "Guild",
+      "method": "onJoinDistantOk",
+      "message": "JoinDistantOkMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Guild.onJoinError": {
+      "manager": "Guild",
+      "method": "onJoinError",
+      "message": "JoinErrorMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onJoinOk": {
+      "manager": "Guild",
+      "method": "onJoinOk",
+      "message": "JoinOkMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onLeave": {
+      "manager": "Guild",
+      "method": "onLeave",
+      "message": "GuildLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Guild.onNew": {
+      "manager": "Guild",
+      "method": "onNew",
+      "message": "GuildNewMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Guild.onRequestDistant": {
+      "manager": "Guild",
+      "method": "onRequestDistant",
+      "message": "RequestDistantMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onRequestLocal": {
+      "manager": "Guild",
+      "method": "onRequestLocal",
+      "message": "RequestLocalMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Guild.onStats": {
+      "manager": "Guild",
+      "method": "onStats",
+      "message": "GuildStatsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Guild.onTaxCollectorAttacked": {
+      "manager": "Guild",
+      "method": "onTaxCollectorAttacked",
+      "message": "TaxCollectorAttackedMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Guild.onTaxCollectorInfo": {
+      "manager": "Guild",
+      "method": "onTaxCollectorInfo",
+      "message": "TaxCollectorInfoMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Guild.onUserInterfaceOpen": {
+      "manager": "Guild",
+      "method": "onUserInterfaceOpen",
+      "message": "GuildUserInterfaceOpenMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Houses.onBuy": {
+      "manager": "Houses",
+      "method": "onBuy",
+      "message": "HousesBuyMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Houses.onCreate": {
+      "manager": "Houses",
+      "method": "onCreate",
+      "message": "HousesCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Houses.onGuildInfos": {
+      "manager": "Houses",
+      "method": "onGuildInfos",
+      "message": "GuildInfosMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Houses.onLeave": {
+      "manager": "Houses",
+      "method": "onLeave",
+      "message": "HousesLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Houses.onList": {
+      "manager": "Houses",
+      "method": "onList",
+      "message": "HousesListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Houses.onLockedProperty": {
+      "manager": "Houses",
+      "method": "onLockedProperty",
+      "message": "HousesLockedPropertyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Houses.onProperties": {
+      "manager": "Houses",
+      "method": "onProperties",
+      "message": "PropertiesMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Houses.onSell": {
+      "manager": "Houses",
+      "method": "onSell",
+      "message": "HousesSellMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Infos.onInfoCompass": {
+      "manager": "Infos",
+      "method": "onInfoCompass",
+      "message": "InfoCompassMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Infos.onInfoCoordinatespHighlight": {
+      "manager": "Infos",
+      "method": "onInfoCoordinatespHighlight",
+      "message": "InfoCoordinatespHighlightMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Infos.onInfoMaps": {
+      "manager": "Infos",
+      "method": "onInfoMaps",
+      "message": "InfoMapsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Infos.onLifeRestoreTimerFinish": {
+      "manager": "Infos",
+      "method": "onLifeRestoreTimerFinish",
+      "message": "LifeRestoreTimerFinishMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Infos.onLifeRestoreTimerStart": {
+      "manager": "Infos",
+      "method": "onLifeRestoreTimerStart",
+      "message": "LifeRestoreTimerStartMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Infos.onMessage": {
+      "manager": "Infos",
+      "method": "onMessage",
+      "message": "InfosMessageMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Infos.onObject": {
+      "manager": "Infos",
+      "method": "onObject",
+      "message": "ObjectMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Infos.onQuantity": {
+      "manager": "Infos",
+      "method": "onQuantity",
+      "message": "InfosQuantityMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onAccessories": {
+      "manager": "Items",
+      "method": "onAccessories",
+      "message": "AccessoriesMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onAdd": {
+      "manager": "Items",
+      "method": "onAdd",
+      "message": "ItemsAddMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Items.onChange": {
+      "manager": "Items",
+      "method": "onChange",
+      "message": "ItemsChangeMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Items.onDrop": {
+      "manager": "Items",
+      "method": "onDrop",
+      "message": "DropMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Items.onItemFound": {
+      "manager": "Items",
+      "method": "onItemFound",
+      "message": "ItemFoundMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onItemSet": {
+      "manager": "Items",
+      "method": "onItemSet",
+      "message": "ItemSetMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onItemUseCondition": {
+      "manager": "Items",
+      "method": "onItemUseCondition",
+      "message": "ItemUseConditionMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onMovement": {
+      "manager": "Items",
+      "method": "onMovement",
+      "message": "ItemsMovementMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onQuantity": {
+      "manager": "Items",
+      "method": "onQuantity",
+      "message": "ItemsQuantityMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onRemove": {
+      "manager": "Items",
+      "method": "onRemove",
+      "message": "ItemsRemoveMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onTool": {
+      "manager": "Items",
+      "method": "onTool",
+      "message": "ToolMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Items.onWeight": {
+      "manager": "Items",
+      "method": "onWeight",
+      "message": "WeightMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Job.onLevel": {
+      "manager": "Job",
+      "method": "onLevel",
+      "message": "JobLevelMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Job.onOptions": {
+      "manager": "Job",
+      "method": "onOptions",
+      "message": "JobOptionsMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Job.onRemove": {
+      "manager": "Job",
+      "method": "onRemove",
+      "message": "JobRemoveMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Job.onSkills": {
+      "manager": "Job",
+      "method": "onSkills",
+      "message": "SkillsMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Job.onXP": {
+      "manager": "Job",
+      "method": "onXP",
+      "message": "JobXPMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Key.onCreate": {
+      "manager": "Key",
+      "method": "onCreate",
+      "message": "KeyCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Key.onKey": {
+      "manager": "Key",
+      "method": "onKey",
+      "message": "KeyKeyMessage",
+      "payloadStart": null,
+      "errorFlag": true
+    },
+    "Key.onLeave": {
+      "manager": "Key",
+      "method": "onLeave",
+      "message": "KeyLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Mount.onData": {
+      "manager": "Mount",
+      "method": "onData",
+      "message": "MountDataMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onEquip": {
+      "manager": "Mount",
+      "method": "onEquip",
+      "message": "EquipMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onLeave": {
+      "manager": "Mount",
+      "method": "onLeave",
+      "message": "MountLeaveMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onMountPark": {
+      "manager": "Mount",
+      "method": "onMountPark",
+      "message": "MountMountParkMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onMountParkBuy": {
+      "manager": "Mount",
+      "method": "onMountParkBuy",
+      "message": "MountParkBuyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onName": {
+      "manager": "Mount",
+      "method": "onName",
+      "message": "MountNameMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onRidingState": {
+      "manager": "Mount",
+      "method": "onRidingState",
+      "message": "RidingStateMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Mount.onXP": {
+      "manager": "Mount",
+      "method": "onXP",
+      "message": "MountXPMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Party.onAccept": {
+      "manager": "Party",
+      "method": "onAccept",
+      "message": "AcceptMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Party.onCreate": {
+      "manager": "Party",
+      "method": "onCreate",
+      "message": "PartyCreateMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Party.onFollow": {
+      "manager": "Party",
+      "method": "onFollow",
+      "message": "FollowMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Party.onInvite": {
+      "manager": "Party",
+      "method": "onInvite",
+      "message": "InviteMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Party.onLeader": {
+      "manager": "Party",
+      "method": "onLeader",
+      "message": "LeaderMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Party.onLeave": {
+      "manager": "Party",
+      "method": "onLeave",
+      "message": "PartyLeaveMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Party.onMovement": {
+      "manager": "Party",
+      "method": "onMovement",
+      "message": "PartyMovementMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Party.onRefuse": {
+      "manager": "Party",
+      "method": "onRefuse",
+      "message": "RefuseMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Quests.onList": {
+      "manager": "Quests",
+      "method": "onList",
+      "message": "QuestsListMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Quests.onStep": {
+      "manager": "Quests",
+      "method": "onStep",
+      "message": "QuestsStepMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Specialization.onChange": {
+      "manager": "Specialization",
+      "method": "onChange",
+      "message": "SpecializationChangeMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Specialization.onSet": {
+      "manager": "Specialization",
+      "method": "onSet",
+      "message": "SpecializationSetMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Spells.onChangeOption": {
+      "manager": "Spells",
+      "method": "onChangeOption",
+      "message": "ChangeOptionMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Spells.onList": {
+      "manager": "Spells",
+      "method": "onList",
+      "message": "SpellsListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Spells.onSpellBoost": {
+      "manager": "Spells",
+      "method": "onSpellBoost",
+      "message": "SpellBoostMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Spells.onSpellForget": {
+      "manager": "Spells",
+      "method": "onSpellForget",
+      "message": "SpellForgetMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Spells.onUpgradeSpell": {
+      "manager": "Spells",
+      "method": "onUpgradeSpell",
+      "message": "UpgradeSpellMessage",
+      "payloadStart": 3,
+      "errorFlag": true
+    },
+    "Storages.onList": {
+      "manager": "Storages",
+      "method": "onList",
+      "message": "StoragesListMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Storages.onLockedProperty": {
+      "manager": "Storages",
+      "method": "onLockedProperty",
+      "message": "StoragesLockedPropertyMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Subareas.onAlignmentModification": {
+      "manager": "Subareas",
+      "method": "onAlignmentModification",
+      "message": "AlignmentModificationMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Subareas.onList": {
+      "manager": "Subareas",
+      "method": "onList",
+      "message": "SubareasListMessage",
+      "payloadStart": 3,
+      "errorFlag": false
+    },
+    "Subway.onCreate": {
+      "manager": "Subway",
+      "method": "onCreate",
+      "message": "SubwayCreateMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Subway.onLeave": {
+      "manager": "Subway",
+      "method": "onLeave",
+      "message": "SubwayLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Subway.onPrismCreate": {
+      "manager": "Subway",
+      "method": "onPrismCreate",
+      "message": "PrismCreateMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Subway.onPrismLeave": {
+      "manager": "Subway",
+      "method": "onPrismLeave",
+      "message": "PrismLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Subway.onUseError": {
+      "manager": "Subway",
+      "method": "onUseError",
+      "message": "SubwayUseErrorMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Tutorial.onCreate": {
+      "manager": "Tutorial",
+      "method": "onCreate",
+      "message": "TutorialCreateMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Tutorial.onGameBegin": {
+      "manager": "Tutorial",
+      "method": "onGameBegin",
+      "message": "GameBeginMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Tutorial.onShowTip": {
+      "manager": "Tutorial",
+      "method": "onShowTip",
+      "message": "ShowTipMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Waypoints.onCreate": {
+      "manager": "Waypoints",
+      "method": "onCreate",
+      "message": "WaypointsCreateMessage",
+      "payloadStart": 2,
+      "errorFlag": false
+    },
+    "Waypoints.onLeave": {
+      "manager": "Waypoints",
+      "method": "onLeave",
+      "message": "WaypointsLeaveMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    },
+    "Waypoints.onUseError": {
+      "manager": "Waypoints",
+      "method": "onUseError",
+      "message": "WaypointsUseErrorMessage",
+      "payloadStart": null,
+      "errorFlag": false
+    }
+  },
+  "parsers": {
+    "CharactersListMessage": "charactersList",
+    "ServersListMessage": "serversList",
+    "HostsMessage": "hosts",
+    "CharacterSelectedMessage": "characterSelected",
+    "AccountStatsMessage": "accountStats",
+    "SpellsListMessage": "spellsList",
+    "SpellBoostMessage": "spellBoost",
+    "UpgradeSpellMessage": "upgradeSpell",
+    "ChangeOptionMessage": "changeOption",
+    "ItemsAddMessage": "itemsAdd",
+    "ItemsChangeMessage": "itemsChange",
+    "ItemsRemoveMessage": "itemsRemove",
+    "ItemsQuantityMessage": "itemsQuantity",
+    "ItemsMovementMessage": "itemsMovement",
+    "ActionsMessage": "actions",
+    "SubwayUseErrorMessage": "textPayload",
+    "DialogCreateMessage": "textPayload",
+    "DialogReplyMessage": "textPayload",
+    "RequestMessage": "bigStoreOpenRequest",
+    "BigStoreTypeItemsRequestMessage": "bigStoreTypeItemsRequest",
+    "BigStoreTypeItemsListMessage": "bigStoreTypeItemsList",
+    "BigStoreItemsListMessage": "bigStoreItemsList",
+    "ItemMiddlePriceInBigStoreMessage": "bigStoreAveragePrice",
+    "BigStoreBuyMessage": "bigStoreBuy",
+    "BigStoreItemsMovementMessage": "bigStoreItemsMovement",
+    "LocalMovementMessage": "localMovement",
+    "ExchangeReadyMessage": "textPayload",
+    "ExchangeLeaveMessage": "textPayload",
+    "ToolMessage": "itemsTool",
+    "WeightMessage": "itemsWeight",
+    "AccessoriesMessage": "accessories",
+    "FriendsListMessage": "friendsList",
+    "EnemiesListMessage": "enemiesList",
+    "SpouseMessage": "spouse",
+    "NotifyChangeMessage": "notifyChange",
+    "SkillsMessage": "skills",
+    "JobXPMessage": "jobXP",
+    "JobLevelMessage": "jobLevel",
+    "JobRemoveMessage": "jobRemove",
+    "JobOptionsMessage": "jobOptions",
+    "InfosMessageMessage": "infosMessage",
+    "InfosQuantityMessage": "infosQuantity",
+    "ObjectMessage": "infosObject",
+    "InfoCompassMessage": "infoCompass",
+    "LifeRestoreTimerStartMessage": "lifeTimer",
+    "LifeRestoreTimerFinishMessage": "lifeTimer",
+    "UseMessage": "emotesUse",
+    "EmotesListMessage": "emotesList",
+    "EmotesAddMessage": "emotesAddRemove",
+    "EmotesRemoveMessage": "emotesAddRemove",
+    "DirectionMessage": "emotesDirection",
+    "ChatMessageMessage": "chatMessage",
+    "SmileyMessage": "smiley"
+  },
+  "encoders": {
+    "CharactersListMessage": "charactersList",
+    "ServersListMessage": "serversList",
+    "HostsMessage": "hosts",
+    "CharacterSelectedMessage": "characterSelected",
+    "AccountStatsMessage": "accountStats",
+    "SpellsListMessage": "spellsList",
+    "SpellBoostMessage": "spellBoost",
+    "UpgradeSpellMessage": "upgradeSpell",
+    "ChangeOptionMessage": "changeOption",
+    "ItemsAddMessage": "itemsAdd",
+    "ItemsChangeMessage": "itemsChange",
+    "ItemsRemoveMessage": "itemsRemove",
+    "ItemsQuantityMessage": "itemsQuantity",
+    "ItemsMovementMessage": "itemsMovement",
+    "ActionsMessage": "actions",
+    "SubwayUseErrorMessage": "subwayUse",
+    "DialogCreateMessage": "dialogCreate",
+    "DialogReplyMessage": "dialogReply",
+    "RequestMessage": "bigStoreOpenRequest",
+    "BigStoreTypeItemsRequestMessage": "bigStoreTypeItemsRequest",
+    "BigStoreItemsListMessage": "bigStoreItemsList",
+    "ItemMiddlePriceInBigStoreMessage": "bigStoreAveragePrice",
+    "BigStoreBuyMessage": "bigStoreBuy",
+    "LocalMovementMessage": "localMovement",
+    "ExchangeReadyMessage": "emptyText",
+    "ExchangeLeaveMessage": "emptyText",
+    "ToolMessage": "itemsTool",
+    "WeightMessage": "itemsWeight",
+    "AccessoriesMessage": "accessories",
+    "FriendsListMessage": "friendsList",
+    "EnemiesListMessage": "enemiesList",
+    "SpouseMessage": "spouse",
+    "NotifyChangeMessage": "notifyChange",
+    "SkillsMessage": "skills",
+    "JobXPMessage": "jobXP",
+    "JobLevelMessage": "jobLevel",
+    "JobRemoveMessage": "jobRemove",
+    "JobOptionsMessage": "jobOptions",
+    "InfosMessageMessage": "infosMessage",
+    "InfosQuantityMessage": "infosQuantity",
+    "ObjectMessage": "infosObject",
+    "InfoCompassMessage": "infoCompass",
+    "LifeRestoreTimerStartMessage": "lifeTimer",
+    "LifeRestoreTimerFinishMessage": "lifeTimer",
+    "UseMessage": "emotesUse",
+    "EmotesListMessage": "emotesList",
+    "EmotesAddMessage": "emotesAddRemove",
+    "EmotesRemoveMessage": "emotesAddRemove",
+    "DirectionMessage": "emotesDirection",
+    "ChatMessageMessage": "chatMessage",
+    "SmileyMessage": "smiley"
+  },
+  "statNames": {
+    "9": "actionPoints", "10": "movementPoints", "11": "strength", "12": "vitality", "13": "wisdom",
+    "14": "chance", "15": "agility", "16": "intelligence", "17": "range", "18": "summonableCreatures",
+    "19": "damage", "20": "damagePercent", "21": "healBonus", "22": "damagePerHit", "23": "trapBonus",
+    "24": "trapBonusPercent", "25": "glyphBonusPercent", "26": "reflect", "27": "criticalHit", "28": "criticalFailure",
+    "29": "dodgeAPLoss", "30": "dodgeMPLoss", "31": "neutralResistPercent", "32": "earthResistPercent",
+    "33": "waterResistPercent", "34": "airResistPercent", "35": "fireResistPercent", "36": "neutralResistFlat",
+    "37": "earthResistFlat", "38": "waterResistFlat", "39": "airResistFlat", "40": "fireResistFlat",
+    "41": "neutralResistPvpPercent", "42": "earthResistPvpPercent", "43": "waterResistPvpPercent",
+    "44": "airResistPvpPercent", "45": "fireResistPvpPercent", "46": "neutralResistPvpFlat",
+    "47": "earthResistPvpFlat", "48": "waterResistPvpFlat", "49": "airResistPvpFlat", "50": "fireResistPvpFlat"
+  },
+  "friendStateCodes": { "IN_SOLO": "1", "IN_MULTI": "2", "IN_UNKNOW": "0", "DISCONNECT": "0" }
+}

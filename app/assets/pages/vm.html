@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+
+    <title>Bot IDE</title>
+
+    <link rel="stylesheet" href="styles/vm.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
+    <link rel="stylesheet" href="styles/vm-modern.css" />
+    <style>
+        .btn.sniffer-copy-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            padding: 2px 6px;
+            min-height: 0;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+
+        .sniffer-copy-icon {
+            display: inline-flex;
+            font-style: normal;
+        }
+
+        .packet-suggestion-editor {
+            display: inline-block;
+            position: relative;
+            vertical-align: top;
+            min-width: 220px;
+        }
+
+        .packet-suggestion-list {
+            position: absolute;
+            z-index: 20;
+            top: 100%;
+            left: 0;
+            min-width: 100%;
+            max-width: min(70vw, 640px);
+            max-height: 220px;
+            overflow: auto;
+            background: #20242c;
+            border: 1px solid #495365;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px #0008;
+        }
+
+        .packet-suggestion-option {
+            padding: 5px 8px;
+            color: #e4e8ef;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .packet-suggestion-option:hover,
+        .packet-suggestion-option.focused {
+            background: #42506a;
+        }
+
+        .packet-suggestion-status {
+            color: #aebbd0;
+            font-size: 11px;
+        }
+
+        .packet-field-disabled {
+            opacity: .65;
+            cursor: not-allowed;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/comment/comment.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/js-beautify/1.14.9/beautify.min.js"></script>
+
+</head>
+
+<body>
+
+    <div class="modal" id="loginAccountsModal" data-od-id="autorun-modal" style="z-index: 5000;">
+
+        <div class="modal-box">
+
+            <div id="loginHeaderId">Auto-Run</div>
+
+            <div class="ctx-filters">
+                <div class="ctx-filter-group">
+                    <div class="ctx-autocomplete" id="autoRunWrapperId" style="padding: 2px; margin: 17px;">
+                        <input class="ctx-filter-input autoRunScriptInput" id="autoRunInputId" placeholder="None"
+                            autocomplete="off" />
+                        <div class="ctx-dropdown-list" id="autoRunList"></div>
+                    </div>
+                </div>
+                <!-- <div class="ctx-filter-group"
+                    style="display: flex;flex-direction: row;align-content: center;justify-content: flex-start;align-items: stretch;padding: 13px;">
+                    <input disabled="" class="ctx-filter-input" style="width: 36px; height: 16px;" id="autoRunTypeIdToggle"
+                        role="switch" tabindex="0" aria-checked="false" type="checkbox" value="off" />
+                    <label disabled="" for="autoRunTypeIdToggle">Socket</label>
+                </div> -->
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" id="cancelLoginAccount" data-od-id="autorun-cancel">Cancel</button>
+                <button class="btn save" id="confirmLoginAccount" data-od-id="autorun-confirm">Login</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal" id="modal" data-od-id="save-modal">
+
+        <div class="modal-box">
+
+            <h2 data-od-id="save-modal-heading">Save Script</h2>
+
+            <input id="scriptName" placeholder="Script name">
+
+            <div class="modal-actions">
+                <button class="btn" id="cancelSave" data-od-id="save-cancel">Cancel</button>
+                <button class="btn save" id="confirmSave" data-od-id="save-confirm">Save</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="modal" id="delete-modal" data-od-id="delete-modal">
+
+        <div class="modal-box">
+
+            <h2 data-od-id="delete-modal-heading">❌ Remove Script</h2>
+
+            <p style="white-space: normal; overflow-wrap: anywhere; word-break: break-word;font-size: 13px;font-weight: 700;"
+                id="delete-scriptName" disabled readonly>
+
+            </p>
+
+            <div class="modal-actions">
+                <button class="btn " id="cancelDelete" data-od-id="delete-cancel">⛔ Cancel</button>
+                <button class="btn stop" id="confirmDelete" data-od-id="delete-confirm">Remove</button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="wrap" data-od-id="app-shell">
+
+        <header data-od-id="app-header">
+
+            <h1 data-od-id="app-title">Bot IDE<span style="color: brown;" id="titleGameID"></span></h1>
+
+            <div class="toolbar">
+                <button class="btn run" disabled id="runBtn" data-od-id="run-script">▶ Run</button>
+                <button class="btn stop" disabled id="stopBtn" data-od-id="stop-script">⏹ Stop</button>
+                <button class="btn stop" disabled id="closeContextsBtn" data-od-id="close-contexts">⏻ Close</button>
+                <button class="btn save" id="saveBtn" data-od-id="save-script">💾 Save</button>
+                <button class="btn" id="clearBtn" data-od-id="clear-console">🗑 Clear</button>
+                <button class="btn" id="closeBtn" data-od-id="close-window">× Close</button>
+
+            </div>
+        </header>
+
+        <div id="buildBar" data-od-id="build-status">
+
+            <div id="buildText">Preparing...</div>
+
+            <div class="progress">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+
+        </div>
+
+
+
+
+        <main>
+            <div id="sidebar" data-od-id="script-sidebar">
+                <header data-od-id="scripts-heading">Scripts</header>
+                <div id="fileList" data-od-id="scripts-list"></div>
+            </div>
+
+            <div class="right-column">
+                <div class="panel contexts-panel" data-od-id="contexts-panel">
+                    <header data-od-id="contexts-heading">Contexts</header>
+                    <div class="ctx-filters">
+                        <div class="ctx-filter-group">
+                            <div class="ctx-autocomplete" id="filterServerWrap">
+                                <input class="ctx-filter-input" id="filterServer" data-od-id="filter-server"
+                                    placeholder="Server" autocomplete="off" />
+                                <div class="ctx-dropdown-list" id="filterServerList"></div>
+                            </div>
+                            <div class="ctx-autocomplete" id="filterNameWrap">
+                                <input class="ctx-filter-input" id="filterName" data-od-id="filter-name"
+                                    placeholder="Name" autocomplete="off" />
+                                <div class="ctx-dropdown-list" id="filterNameList"></div>
+                            </div>
+                            <div class="ctx-autocomplete" id="filterScriptWrap">
+                                <input class="ctx-filter-input" id="filterScript" data-od-id="filter-script"
+                                    placeholder="Script" autocomplete="off" />
+                                <div class="ctx-dropdown-list" id="filterScriptList"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="contexts-table-wrap">
+                        <table class="contexts-table" data-od-id="contexts-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:32px;"></th>
+                                    <th style="width:90px;">PID</th>
+                                    <th style="width:72px;">Icon</th>
+                                    <th style="width:90px;">Title</th>
+                                    <th style="width:90px;">Server</th>
+                                    <th style="width:120px;">State</th>
+                                </tr>
+                            </thead>
+                            <tbody id="contextsBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="ctx-pagination" id="ctxPagination" data-od-id="contexts-pagination">
+                        <button class="ctx-page-btn" id="ctxPrevBtn" data-od-id="contexts-page-previous">‹</button>
+                        <div class="ctx-page-nums" id="ctxPageNums"></div>
+                        <button class="ctx-page-btn" id="ctxNextBtn" data-od-id="contexts-page-next">›</button>
+                        <span class="ctx-page-info" id="ctxPageInfo"></span>
+                    </div>
+                </div>
+
+                <div class="tab-shell" data-od-id="workspace-panel">
+                    <div class="tab-bar" data-od-id="workspace-tabs">
+                        <button class="tab-btn active" id="editorTabBtn" data-tab="editor"
+                            data-od-id="tab-editor">Editor</button>
+                        <button class="tab-btn" id="consoleTabBtn" data-tab="console"
+                            data-od-id="tab-console">Console</button>
+                        <button class="tab-btn" id="snifferTabBtn" data-tab="sniffer"
+                            data-od-id="tab-sniffer">Sniffer</button>
+                    </div>
+
+                    <div class="tab-pane active" id="editorTabPane" data-od-id="editor-pane">
+                        <div class="panel">
+                            <header>Editor</header>
+                            <textarea rows="10" id="editor">
+// Example
+Debug.info("Hello Bot");
+                            </textarea>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane" id="consoleTabPane" data-od-id="console-pane">
+                        <div class="panel">
+                            <header>Console</header>
+                            <div id="console"></div>
+                        </div>
+                    </div>
+                    <div class="tab-pane" id="snifferTabPane" data-od-id="sniffer-pane">
+                        <div class="panel">
+                            <header>Sniffer</header>
+                            <div id="sinffer" class="sniffer-panel">
+                                <div class="sniffer-tab-wrapper">
+                                    <div class="sniffer-tabs">
+                                        <div class="sniffer-tab active" data-filter="all"
+                                            data-od-id="sniffer-filter-all">All</div>
+                                        <div class="sniffer-tab" data-filter="in" data-od-id="sniffer-filter-in">IN
+                                        </div>
+                                        <div class="sniffer-tab" data-filter="out" data-od-id="sniffer-filter-out">OUT
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <button class="btn" id="exportSnifferBtn">Export</button>
+                                        <button class="btn" id="clearSnifferBtn" data-od-id="clear-sniffer">🗑
+                                            Clear</button>
+                                        <button state="off" class="btn" id="toggleSnifferBtn"
+                                            data-od-id="toggle-sniffer">🔴 Enable</button>
+                                    </div>
+                                </div>
+                                <div class="sniffer-content">
+                                    <div id="sniffer-messageList"></div>
+                                    <div id="sniffer-details">
+                                        <span style="opacity:.5">Select a message to inspect</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+
+    </div>
+    <script defer src="js/vm.js"></script>
+    <script>
+        (function (root, factory) {
+            const api = factory();
+            if (typeof module === 'object' && module.exports) {
+                module.exports = api;
+            }
+            if (typeof window !== 'undefined') root.PacketScript = api;
+        })(globalThis, function () {
+            const params = new URLSearchParams(window.location.search);
+            const gameId = parseInt(params.get('ngameId'));
+
+
+            function isIncoming(message) {
+                return message.direction === 'in' || (!message.direction && (message.from === 'target' || message.from === 'server'));
+            }
+
+            function serializeValue(value, depth = 0, seen = new Set()) {
+                if (typeof value === 'bigint') return JSON.stringify(value.toString());
+                if (value == null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+                if (ArrayBuffer.isView(value)) {
+                    const bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+                    return `Buffer.from(${JSON.stringify(Array.from(bytes))})`;
+                }
+                if (Object.prototype.toString.call(value) === '[object ArrayBuffer]') {
+                    return `Buffer.from(${JSON.stringify(Array.from(new Uint8Array(value)))})`;
+                }
+                if (value.type === 'Buffer' && Array.isArray(value.data)) {
+                    return `Buffer.from(${JSON.stringify(value.data)})`;
+                }
+                if (typeof value.toJSON === 'function') return serializeValue(value.toJSON(), depth, seen);
+                if (seen.has(value)) throw new Error('Cannot copy a circular packet payload');
+                seen.add(value);
+                const indent = '    '.repeat(depth);
+                let result;
+                if (Array.isArray(value)) {
+                    result = value.length
+                        ? `[\n${value.map(item => `${indent}    ${serializeValue(item, depth + 1, seen)}`).join(',\n')}\n${indent}]`
+                        : '[]';
+                } else {
+                    const entries = Object.entries(value).filter(([, item]) => item !== undefined && typeof item !== 'function' && typeof item !== 'symbol');
+                    result = entries.length
+                        ? `{\n${entries.map(([key, item]) => `${indent}    ${key === '__proto__' ? '["__proto__"]' : JSON.stringify(key)}: ${serializeValue(item, depth + 1, seen)}`).join(',\n')}\n${indent}}`
+                        : '{}';
+                }
+                seen.delete(value);
+                return result;
+            }
+
+            function appendMappedExample(lines, message) {
+                const mapped = message.mappedPayload || (message.payload?.['@mappedType'] ? message.payload : null);
+                const isDofus = (typeof message.packetType === 'string' && message.packetType.startsWith('type.ankama.com/')) || !!mapped;
+                if (!isDofus || !['auth', 'world'].includes(message.realm)) return;
+
+                const mappedType = message.mappedType || mapped?.['@mappedType'] || message.type || message.packetType || '';
+                const knownType = typeof mappedType === 'string' && mappedType && !mappedType.startsWith('type.ankama.com/');
+                const outgoing = message.direction ? message.direction === 'out' : message.from === 'client' || (!message.from && knownType && mappedType.endsWith('Request'));
+                const data = mapped || message.payload;
+                const fields = data && typeof data === 'object' && !Array.isArray(data) ? { ...data } : {};
+                let payload = fields;
+                if (message.realm === 'world') {
+                    delete fields['@type'];
+                    delete fields['@mappedType'];
+                    payload = { [mappedType]: fields };
+                } else {
+                    const content = fields.request || fields.response || fields.event;
+                    if (content && typeof content === 'object' && !Array.isArray(content)) payload = { ...content };
+                    delete payload.uuid;
+                    delete payload['@type'];
+                    delete payload['@mappedType'];
+                }
+
+                const capturedResponse = !outgoing && message.realm === 'world' && knownType ? mappedType : null;
+                lines.push('', '// Editable payload example (mapped when available).');
+                if (!mapped || !knownType) lines.push('// Mapping is unavailable; the payload uses captured obfuscated names.');
+                else if (!outgoing) lines.push('// This was an incoming packet; adapt its type and fields to the request you want to send.');
+                lines.push(`async function sendMappedPayload(responseType${capturedResponse ? ` = ${JSON.stringify(capturedResponse)}` : ''}, timeoutMs = 3500) {`);
+                lines.push(`    const payload = ${serializeValue(payload, 1)};`);
+                lines.push('    return Net.sendPayload(payload, responseType, timeoutMs);');
+                lines.push('}', '');
+                if (capturedResponse) {
+                    lines.push('// sendMappedPayload();');
+                } else {
+                    lines.push('// Replace "ResponseType" with the expected response.');
+                    lines.push('// sendMappedPayload("ResponseType");');
+                }
+                if (message.realm === 'auth') {
+                    lines.push('// For auth, responseType is the field name in the response (for example, "identification").');
+                }
+            }
+
+            function createPacketScript(message) {
+                const type = String(message.packetType || message.type || '');
+
+                if (gameId === 101) {
+                    let lines = [];
+                    if (isIncoming(message)) {
+                        lines = [
+                            `const packetType = ${JSON.stringify(type)};`,
+                            '',
+                            '// Receive matching packets.',
+                            'Net.register(packetType, (packet) => {',
+                            '    Debug.info(JSON.stringify(packet, null, 2));',
+                            '});'
+                        ];
+                    }
+                    else {
+                        lines = [
+                            '// send Raw packet.',
+                            `Net.sendRaw("${message.raw.slice(0, message.raw.length - 1)}");`,
+                        ]
+                    }
+                    return lines.join('\n');
+                }
+
+                const lines = [
+                    `const packetType = ${JSON.stringify(type)};`,
+                    '',
+                    '// Receive matching packets.',
+                    'Net.register(packetType, (packet) => {',
+                    '    const payload = typeof packet.asMappedObject === "function"',
+                    '        ? packet.asMappedObject() : packet;',
+                    '    Debug.info(JSON.stringify(payload, null, 2));',
+                    '});'
+                ];
+                if (isIncoming(message)) return lines.join('\n');
+                lines.push('', '// Call this function when you want to send the captured packet.', 'async function sendCapturedPacket() {');
+
+                if (typeof message.rawText === 'string' && message.rawText === message.raw) {
+                    lines.push(`    await Net.sendRaw(${JSON.stringify(message.rawText)});`);
+                } else if (typeof message.raw === 'string') {
+                    lines.push(`    const raw = Buffer.from(${JSON.stringify(message.raw)}, "base64");`);
+                    lines.push('    await Net.send(packetType, raw.toString("hex"));');
+                } else {
+                    const payload = message.payload && typeof message.payload === 'object' && !Array.isArray(message.payload)
+                        ? { ...message.payload }
+                        : message.payload ?? {};
+                    if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
+                        delete payload['@type'];
+                        delete payload['@mappedType'];
+                    }
+                    const serialized = serializeValue(payload, 1);
+                    lines.push(`    const payload = ${serialized};`);
+                    if (message.realm === 'world') {
+                        const mappedType = message.mappedType || message.payload?.['@mappedType'] || message.type || type;
+                        lines.push(`    await Net.send(packetType, { [${JSON.stringify(mappedType)}]: payload });`);
+                    } else if (message.realm === 'auth') {
+                        lines.push('    await Net.send(packetType, payload.request || payload);');
+                    } else {
+                        lines.push('    await Net.send(packetType, payload);');
+                    }
+                }
+
+                lines.push('}', '', '// sendCapturedPacket();');
+                appendMappedExample(lines, message);
+                return lines.join('\n');
+            }
+
+            async function copyText(text, doc, navigator) {
+                if (navigator?.clipboard?.writeText) {
+                    try {
+                        await navigator.clipboard.writeText(text);
+                        return;
+                    } catch (_) {
+                        // Fall back to the document clipboard API when permission is unavailable.
+                    }
+                }
+                const input = doc.createElement('textarea');
+                input.value = text;
+                input.style.position = 'fixed';
+                input.style.opacity = '0';
+                doc.body.appendChild(input);
+                try {
+                    input.focus();
+                    input.select();
+                    if (!doc.execCommand('copy')) throw new Error('Clipboard copy failed');
+                } finally {
+                    input.remove();
+                }
+            }
+
+            function createCopyButton(message, doc, navigator) {
+                const button = doc.createElement('button');
+                button.type = 'button';
+                button.className = 'btn sniffer-copy-btn';
+                const icon = doc.createElement('i');
+                icon.className = 'sniffer-copy-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="7" width="13" height="14" rx="2"></rect><path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"></path><path d="m13 12-2 2 2 2m3-4 2 2-2 2"></path></svg>';
+                const label = doc.createElement('span');
+                label.textContent = 'Copy code';
+                button.appendChild(icon);
+                button.appendChild(label);
+                button.title = isIncoming(message) ? 'Copy a script to receive this packet' : 'Copy a script to receive and send this packet';
+                button.setAttribute('aria-label', `Copy script for ${message.type || message.packetType || 'packet'}`);
+                button.onclick = async (event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    try {
+                        await copyText(createPacketScript(message), doc, navigator);
+                        label.textContent = 'Copied';
+                    } catch (error) {
+                        console.error('Failed to copy packet script:', error);
+                        label.textContent = 'Copy failed';
+                    }
+                    setTimeout(() => { label.textContent = 'Copy code'; }, 2000);
+                };
+                return button;
+            }
+
+            return { createPacketScript, copyText, createCopyButton };
+        });
+
+    </script>
+</body>
+
+</html>
