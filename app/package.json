@@ -1,6 +1,6 @@
 {
   "name": "organizer-dofus",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "website": "https://organizer-dofus.com",
   "description": "An experimental, educational and scriptable framework for Dofus Unity and Dofus Retro.",
   "main": "main.js",
