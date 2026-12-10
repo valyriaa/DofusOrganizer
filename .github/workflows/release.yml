@@ -53,23 +53,13 @@ jobs:
           allowUpdates: true
           makeLatest: true
           token: ${{ secrets.GH_PAT }}
-
-      - name: Upload x64 artifact
-        uses: actions/upload-release-asset@v1
+            
+      - name: Upload release artifacts
+        uses: softprops/action-gh-release@v3
         with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./app/release/dofus-organizer-x64.zip
-          asset_name: dofus-organizer-x64.zip
-          asset_content_type: application/zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
-
-      - name: Upload ia32 artifact
-        uses: actions/upload-release-asset@v1
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./app/release/dofus-organizer-ia32.zip
-          asset_name: dofus-organizer-ia32.zip
-          asset_content_type: application/zip
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          files: |
+            ./app/release/dofus-organizer-x64.zip
+            ./app/release/dofus-organizer-ia32.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          token: ${{ secrets.GH_PAT }}
