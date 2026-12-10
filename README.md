@@ -197,5 +197,4 @@ The project is provided for educational and experimental purposes only.
 ---
 
 ## License
-
 Organizer-Dofus is **free and open source**. Contributions are welcome!
